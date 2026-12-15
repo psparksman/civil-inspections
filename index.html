@@ -8,12 +8,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>:root{--navy:#1d2b5c;--navy2:#2f4185;--bg:#f3f4f7;--card:#fff;--line:#d9dce4;--text:#1b1f2a;--muted:#667085;--ok:#1f8a4c;--bad:#c62828;--na:#6b7280;--star:#e0a100;--warnbg:#fff6e0}
+<style>[hidden]{display:none!important}
+:root{--navy:#1d2b5c;--navy2:#2f4185;--bg:#f3f4f7;--card:#fff;--line:#d9dce4;--text:#1b1f2a;--muted:#667085;--ok:#1f8a4c;--bad:#c62828;--na:#6b7280;--star:#e0a100;--warnbg:#fff6e0}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--navy2)}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 10px;display:flex;align-items:center;gap:6px;padding-top:max(12px,env(safe-area-inset-top))}
-header h1{font-size:18px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:18px;margin:0;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+header h1.link{cursor:pointer}
+header h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.pick{position:relative}.pick .tick{position:absolute;inset:0;border:3px solid transparent;border-radius:8px}.pick.on .tick{border-color:var(--star);background:rgba(224,161,0,.18)}.pick .num{position:absolute;top:4px;right:4px;background:var(--star);color:#000;font-weight:700;border-radius:99px;min-width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center}
+#hbtn.save{background:rgba(255,255,255,.16);font-weight:600}
 header button{background:transparent;border:0;color:#fff;font-size:15px;padding:6px 8px;border-radius:6px;font-family:inherit}
 header button:active{background:rgba(255,255,255,.15)}
 #syncDot{width:10px;height:10px;border-radius:50%;background:#9aa3bd;display:inline-block}
@@ -242,11 +247,12 @@ const REPORTS = {
     'ITP sighted and updated for Hold Point/Witness Point release.',
     'QUU representative on site (if required).',
     'Photos taken of installed service (location/context, service, material, bedding)'], disc:['SEW','WR']},
-  general:{code:'CIV 4.4.1',name:'General',long:'Site visit, comments only',tpl:'general',items:[],noChecklist:true},
+  general:{code:'CIV 4.4.1',name:'General Inspection',long:'Comments, plus your own check items if needed',tpl:'general',items:[],custom:true},
   inspection:{code:'CIV 4.4.1',name:'General Inspection',long:'Your own check items',tpl:'inspection',items:[],custom:true},
   ncr:{code:'CIV 4.4.5',name:'Non-Conformance',long:'Items and actions',tpl:'ncr',items:[],isNcr:true},
 };
-const TYPE_ORDER=['pavement','services','concrete','quu','general','inspection','ncr'];
+const TYPE_ORDER=['pavement','services','concrete','quu','general','ncr'];
+const tplOf=(v,key=v.type)=>key===v.type&&REPORTS[key].custom?((v.customItems||[]).length?'inspection':'general'):REPORTS[key].tpl;
 const RC_NOTES=['General notes for the contractor:',
   '• Contractor to ensure that cover to reinforcement is maintained during the pour.',
   '• Contractor to ensure that formwork is clear of loose material, dirt, debris and water.',
@@ -505,7 +511,7 @@ async function newRegisterBlob(project){
 
 /* ---------- Jobs on OneDrive ---------- */
 const jobNoOf=name=>{ const m=String(name).match(/^\s*([A-Z0-9][A-Z0-9._-]*)\s+-\s+(.*)$/i); return m?{no:m[1],title:m[2]}:{no:String(name).trim(),title:''}; };
-const settingsName=job=>`${job.no} - Job settings.json`;
+const settingsName=job=>`${job.no} - Project settings.json`;
 
 async function refreshJobList(){
   const s=settings(); if(!s.jobsRootId) return [];
@@ -528,8 +534,9 @@ async function loadJob(job){
   job.settings=job.settings||{};
   if(job.siteVisitsId){
     const sv=await children(job.siteVisitsId);
-    const sf=sv.find(k=>k.file&&/job settings\.json$/i.test(k.name));
-    if(sf){ try{ job.settings=JSON.parse(await (await download(sf.id)).text()); job.settingsId=sf.id; }catch(e){} }
+    const sf=sv.find(k=>k.file&&/project settings\.json$/i.test(k.name))||sv.find(k=>k.file&&/job settings\.json$/i.test(k.name));
+    if(sf){ try{ job.settings=JSON.parse(await (await download(sf.id)).text()); job.settingsId=sf.id; }catch(e){}
+      if(/job settings/i.test(sf.name)){ try{ await g(`/me/drive/items/${sf.id}`,{method:'PATCH',body:{name:settingsName(job)}}); }catch(e){} } }
     job.remoteVisits=sv.filter(k=>k.folder&&/^\d{8} - V\d{3}/.test(k.name)).map(k=>({id:k.id,name:k.name,mod:k.lastModifiedDateTime}));
   } else job.remoteVisits=[];
   job.refreshed=Date.now(); job.ready=!!(job.siteVisitsId&&job.photosId&&job.plansId&&job.registerId);
@@ -574,7 +581,7 @@ function purposeSentence(v){
       const st=checkOf(v,'start').value, en=checkOf(v,'end').value;
       s=`Site visit for inspection of ${svc}${st&&en?` from ${st} to ${en}`:(loc?' at '+loc:'')}${ext}.`; break; }
     case 'concrete':{ const el=checkOf(v,'element').value||loc||'[element]'; s=`Site visit for inspection of ${el} reinforcement prior to pour.`; break; }
-    case 'general': s=loc?`Site visit for a progress update of the siteworks and construction at ${loc}.`:'Site visit was for a progress update of the siteworks and construction.'; break;
+    case 'general': if((v.customItems||[]).length){ s=`Site visit for inspection of ${loc||'[location]'}${ext}.`; break; } s=loc?`Site visit for a progress update of the siteworks and construction at ${loc}.`:'Site visit was for a progress update of the siteworks and construction.'; break;
     case 'ncr': s=`Site visit to record non-conformances${loc?' at '+loc:''}${ext}.`; break;
     default: s=`Site visit for inspection of ${loc||'[location]'}${ext}.`;
   }
@@ -623,7 +630,7 @@ async function syncAll(){
   syncState.busy=false; syncState.pending=await pendingCount(); setDot(); onSyncDone();
 }
 let onSyncDone=()=>{};
-async function jobFor(v){ let job=await get('jobs',v.jobId); if(!job) throw new Error('Job not found'); if(!job.siteVisitsId||!job.photosId||!job.registerId) job=await loadJob(job); if(!job.ready) job=await setupJob(job); return job; }
+async function jobFor(v){ let job=await get('jobs',v.jobId); if(!job) throw new Error('Project not found'); if(!job.siteVisitsId||!job.photosId||!job.registerId) job=await loadJob(job); if(!job.ready) job=await setupJob(job); return job; }
 async function syncVisit(id){
   let v=await get('visits',id); const job=await jobFor(v);
   const started=v.updated;
@@ -713,7 +720,7 @@ function reportData(v,key,svr){
     base.comments=v.type==='ncr'?v.comments:(v.ncr?.comments||'');
     return base;
   }
-  if(!def.noChecklist){
+  if(!def.noChecklist&&itemsOf(v).length){
     base.rows=itemsOf(v).map((spec,i)=>{ const n=i+1,c=v.checks[n]||{}; return {n,check:CHECK_SYM[c.s]||'',runsFor:rpr=>itemRuns(spec,c,rpr),leftAlign:!!(c.note&&c.note.trim())}; });
   }
   base.comments=v.comments;
@@ -734,17 +741,19 @@ async function reportImages(v){
   }
   return {photos,plans};
 }
-async function issueReport(v,{withNcr}={}){
+async function issueReport(v,{withNcr,reissue}={}){
   const job=await jobFor(v);
   await syncVisit(v.id); v=await get('visits',v.id);
   const reg=await registerOpen(await download(job.registerId));
   let next=registerMax(reg).s+1;
-  const svr=pad3(next), svrNcr=withNcr?pad3(next+1):null;
+  let svr, svrNcr=null;
+  if(reissue&&v.svr){ svr=v.svr; if(withNcr) svrNcr=v.svrNcr||pad3(next); }
+  else { svr=pad3(next); svrNcr=withNcr?pad3(next+1):null; }
   v.svr=svr; v.svrNcr=svrNcr;
   const imgs=await reportImages(v);
   const out=[];
   const mk=async(key,num,label)=>{
-    const blob=await buildDocx(REPORTS[key].tpl,{...reportData(v,key,num),...(key===v.type?imgs:{photos:[],plans:[]})});
+    const blob=await buildDocx(tplOf(v,key),{...reportData(v,key,num),...(key===v.type?imgs:{photos:[],plans:[]})});
     const name=`${job.no} - SVR${num} ${label} ${ymd(v.date)}`;
     const it=await uploadFile(v.remote.folderId,name+'.docx',blob);
     let pdf=null; try{ const pb=await download(it.id,'?format=pdf'); if(pb&&pb.size>500){ await uploadFile(v.remote.folderId,name+'.pdf',pb); pdf=pb; } }catch(e){ console.warn('PDF conversion failed',e); }
@@ -872,8 +881,10 @@ async function route(){
   }catch(e){ console.error(e); $('#main').innerHTML=`<div class="card"><div class="warn">Something went wrong: ${esc(e.message)}</div><a class="btn sec block" href="#">Home</a></div>`; }
 }
 window.addEventListener('hashchange',()=>{ route(); window.scrollTo(0,0); });
-$('#back').onclick=()=>{ const h=location.hash; if(h.startsWith('#visit/')&&state.visit?.jobId&&false) location.hash='job/'+state.visit.jobId; else history.length>1?history.back():(location.hash=''); };
-function header(title,back=true){ $('#title').textContent=title; $('#back').hidden=!back; }
+let backTo='';
+$('#back').onclick=async()=>{ if(state.visit){ clearTimeout(saveTimer); await saveVisit(state.visit); } location.hash=backTo; };
+function header(title,back=true,{sub='',link=null,to=''}={}){ const t=$('#title'); t.innerHTML=esc(title)+(link?' &#8250;':'')+(sub?`<small>${esc(sub)}</small>`:''); t.className=link?'link':''; t.onclick=link?()=>{ backTo=link; $('#back').onclick(); }:null; $('#back').hidden=!back; backTo=to;
+  const hb=$('#hbtn'); hb.className=''; }
 
 /* ---------- Status ---------- */
 function statusPill(v,ph){
@@ -882,7 +893,7 @@ function statusPill(v,ph){
   if(v.jobId){ if(needsSync(v,ph)) return `<span class="pill warn">${v.status==='draft'?'Draft, not uploaded':'Waiting to upload'}</span>`; return `<span class="pill ok">${v.status==='draft'?'Draft, uploaded':'Uploaded'}</span>`; }
   return v.exported?`<span class="pill ok">Report created</span>`:`<span class="pill">Draft</span>`;
 }
-const visitTitle=v=>v.project||'No job';
+const visitTitle=v=>v.project||'No project';
 const visitSub=v=>[ausDate(v.date),REPORTS[v.type].name,v.location,v.visitNo?vNo(v):'',v.svr?'SVR '+v.svr:''].filter(Boolean).join(' · ');
 
 /* ---------- Home ---------- */
@@ -893,9 +904,9 @@ async function renderHome(){
   const visits=(await all('visits')).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
   let h='';
   if(!s.inspector) h+=`<div class="warn">Add your name in <a href="#settings">Settings</a> so it fills in on each report.</div>`;
-  if(canSignIn()&&!signedIn()) h+=`<div class="card"><h2>OneDrive</h2><p class="muted" style="margin-top:0">Sign in to use the job folders, plans and automatic upload.</p><button class="btn block" id="si">Sign in with Microsoft</button>${auth.error?`<p class="muted">${esc(auth.error)}</p>`:''}</div>`;
+  if(canSignIn()&&!signedIn()) h+=`<div class="card"><h2>OneDrive</h2><p class="muted" style="margin-top:0">Sign in to use the project folders, plans and automatic upload.</p><button class="btn block" id="si">Sign in with Microsoft</button>${auth.error?`<p class="muted">${esc(auth.error)}</p>`:''}</div>`;
   if(!canSignIn()) h+=`<div class="info">OneDrive sign-in is not set up yet. Inspections are saved on this device.</div>`;
-  if(signedIn()&&!s.jobsRootId) h+=`<div class="warn">Choose the OneDrive folder that holds your job folders. <a href="#browse/root">Choose folder</a></div>`;
+  if(signedIn()&&!s.jobsRootId) h+=`<div class="warn">Choose the OneDrive folder that holds your project folders. <a href="#browse/root">Choose folder</a></div>`;
   if(signedIn()){ const n=await pendingCount();
     h+=`<div class="card"><h2>Upload <span class="r muted">${syncState.last?'Last synced '+new Date(syncState.last).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):''}</span></h2>
       ${syncState.error?`<div class="warn">${esc(syncState.error)}</div>`:''}
@@ -908,9 +919,9 @@ async function renderHome(){
     h+=`</div>`; }
   h+=`</div>`;
   if(signedIn()&&s.jobsRootId){ const jobs=(await all('jobs')).sort((a,b)=>a.name.localeCompare(b.name));
-    h+=`<div class="card"><h2>Jobs <span class="r"><button class="btn sec small" id="refJobs">Refresh</button></span></h2>`;
-    h+=jobs.length?`<div class="list">${jobs.map(j=>`<div class="li" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${j.refreshed?`${(j.plans||[]).length} plans · ${(j.remoteVisits||[]).length} visits`:'Tap to open'}</span></div><span class="pill">Open</span></div>`).join('')}</div>`:`<div class="empty">No job folders found. Tap Refresh.</div>`;
-    h+=`<button class="btn sec block" id="addJob" style="margin-top:10px">+ Add job folder</button></div>`; }
+    h+=`<div class="card"><h2>Projects <span class="r"><button class="btn sec small" id="refJobs">Refresh</button></span></h2>`;
+    h+=jobs.length?`<div class="list">${jobs.map(j=>`<div class="li" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${j.refreshed?`${(j.plans||[]).length} plans · ${(j.remoteVisits||[]).length} visits`:'Tap to open'}</span></div><span class="pill">Open</span></div>`).join('')}</div>`:`<div class="empty">No project folders found. Tap Refresh.</div>`;
+    h+=`<button class="btn sec block" id="addJob" style="margin-top:10px">+ Add project folder</button></div>`; }
   h+=`<p class="muted" style="text-align:center">Civil Inspections Tools v${APP_VERSION}${signedIn()?' · '+esc(account.username||account.name||''):''}</p>`;
   $('#main').innerHTML=h;
   $('#si')&&($('#si').onclick=signIn);
@@ -921,10 +932,10 @@ async function renderHome(){
   $('#addJob')&&($('#addJob').onclick=addJobSheet);
 }
 function addJobSheet(){
-  sheet(`<h3>Add job folder</h3><label>Job number</label><input id="jNo" placeholder="e.g. C2223336"><label>Job name</label><input id="jName" placeholder="e.g. Carrel Drive Subdivision">
-    <p class="muted">Creates the job folder with Approvals, Photos, Plans, Site Visits and the Site Visit Record.</p>
+  sheet(`<h3>Add project folder</h3><label>Project number</label><input id="jNo" placeholder="e.g. C2223336"><label>Project name</label><input id="jName" placeholder="e.g. Carrel Drive Subdivision">
+    <p class="muted">Creates the project folder with Approvals, Photos, Plans, Site Visits and the Site Visit Record.</p>
     <div class="btns"><button class="btn sec" data-close>Cancel</button><button class="btn" id="jGo">Create</button></div>`,d=>{
-    $('#jGo',d).onclick=async e=>{ const no=$('#jNo',d).value.trim(), nm=$('#jName',d).value.trim(); if(!no||!nm) return toast('Enter the job number and name');
+    $('#jGo',d).onclick=async e=>{ const no=$('#jNo',d).value.trim(), nm=$('#jName',d).value.trim(); if(!no||!nm) return toast('Enter the project number and name');
       e.target.disabled=true; e.target.textContent='Creating...';
       try{ const j=await createJob(no,nm); d.remove(); location.hash='job/'+j.id; }catch(err){ toast(err.message); e.target.disabled=false; e.target.textContent='Create'; } };
   });
@@ -934,11 +945,11 @@ function sheet(html,init){ const d=document.createElement('div'); d.className='s
 
 /* ---------- Settings ---------- */
 async function renderSettings(){
-  header('Settings');
+  header('Settings',true,{to:''});
   const s=settings(); const files=await all('files'); const fsz=files.reduce((a,f)=>a+(f.blob?.size||0),0);
   $('#main').innerHTML=`<div class="card"><h2>You</h2><label>Your name (shown as Inspected By)</label><input id="sInsp" value="${esc(s.inspector||'')}" placeholder="e.g. Peter Sparksman"></div>
   <div class="card"><h2>Microsoft account</h2>${!canSignIn()?`<p class="muted" style="margin:0">Sign-in is not set up yet. The app registration client ID goes in config.js.</p>`:signedIn()?`<p style="margin-top:0">Signed in as <b>${esc(account.username||account.name)}</b></p><button class="btn sec block" id="so">Sign out</button>`:`<button class="btn block" id="si">Sign in with Microsoft</button>`}</div>
-  ${signedIn()?`<div class="card"><h2>Jobs folder</h2><p class="muted" style="margin-top:0">${s.jobsRootName?esc(s.jobsRootName):'Not chosen yet'}</p><a class="btn sec block" href="#browse/root">${s.jobsRootId?'Change folder':'Choose folder'}</a></div>`:''}
+  ${signedIn()?`<div class="card"><h2>Projects folder</h2><p class="muted" style="margin-top:0">${s.jobsRootName?esc(s.jobsRootName):'Not chosen yet'}</p><a class="btn sec block" href="#browse/root">${s.jobsRootId?'Change folder':'Choose folder'}</a></div>`:''}
   <div class="card"><h2>Storage on this device</h2><p class="muted" style="margin-top:0">${files.length} drawings saved for offline use (${fmtSize(fsz)}).</p>
     <div class="btns"><button class="btn sec" id="clr"${files.length?'':' disabled'}>Remove saved drawings</button><button class="btn sec" id="persist">Keep data</button></div></div>
   <div class="card"><h2>About</h2><p class="muted" style="margin:0">Civil Inspections Tools v${APP_VERSION}. Inspections, photos and markups are kept on this device until they upload to OneDrive.</p></div>`;
@@ -950,7 +961,7 @@ async function renderSettings(){
 
 /* ---------- Folder browser ---------- */
 async function renderBrowse(id){
-  header('Choose jobs folder');
+  header('Choose projects folder',true,{to:'settings'});
   $('#main').innerHTML=`<div class="card empty">Loading...</div>`;
   const it=id==='root'?await rootItem():await itemById(id);
   const kids=(await children(it.id)).filter(k=>k.folder).sort((a,b)=>a.name.localeCompare(b.name));
@@ -958,7 +969,7 @@ async function renderBrowse(id){
   $('#main').innerHTML=`<div class="card"><h2>${esc(id==='root'?'OneDrive':it.name)}</h2>
     ${id!=='root'?`<button class="btn sec small" id="up">&#8593; Up</button>`:''}
     <div class="list" style="margin-top:10px">${kids.map(k=>`<div class="li" data-f="${k.id}"><div class="t"><b>&#128193; ${esc(k.name)}</b></div><span class="muted">&#8250;</span></div>`).join('')||'<div class="empty">No folders</div>'}</div></div>
-    ${id!=='root'?`<button class="btn block" id="use">Use "${esc(it.name)}" for jobs</button>`:''}`;
+    ${id!=='root'?`<button class="btn block" id="use">Use "${esc(it.name)}" for projects</button>`:''}`;
   $$('[data-f]').forEach(el=>el.onclick=()=>location.hash='browse/'+el.dataset.f);
   $('#up')&&($('#up').onclick=()=>location.hash='browse/'+(parent||'root'));
   $('#use')&&($('#use').onclick=async()=>{ const s=settings(); s.jobsRootId=it.id; s.jobsRootName=it.name; saveSettings(s); for(const j of await all('jobs')) await del('jobs',j.id); await refreshJobList(); location.hash=''; });
@@ -967,21 +978,25 @@ async function renderBrowse(id){
 /* ---------- Job page ---------- */
 async function renderJob(id){
   let job=await get('jobs',id); if(!job){ location.hash=''; return; }
-  header(job.name);
+  header(job.name,true,{to:''});
   const draw=async()=>{
     const local=await all('visits'); const localByFolder=new Map(local.filter(v=>v.remote?.folderId).map(v=>[v.remote.folderId,v]));
     const plans=latestPlans(job.plans||[]); const cached=new Set((await all('files')).map(f=>f.id));
     let h='';
-    if(!job.refreshed) h+=`<div class="card empty">Loading job folder...</div>`;
+    if(!job.refreshed) h+=`<div class="card empty">Loading project folder...</div>`;
     else{
-      if(!job.ready) h+=`<div class="warn">This folder is missing some of the standard sub-folders or the Site Visit Record.</div><button class="btn block" id="setup">Set up this job folder</button><div style="height:12px"></div>`;
-      h+=`<a class="btn block" href="#new/${job.id}">+ New inspection for this job</a><div style="height:12px"></div>`;
+      if(!job.ready) h+=`<div class="warn">This project folder is missing some of the standard sub-folders or the Site Visit Record.</div><button class="btn block" id="setup">Set up this project folder</button><div style="height:12px"></div>`;
+      h+=`<a class="btn block" href="#new/${job.id}">+ New inspection for this project</a><div style="height:12px"></div>`;
+      const mine=local.filter(v=>v.jobId===job.id&&v.status!=='issued'&&v.status!=='noreport').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
+      if(mine.length){ h+=`<div class="card"><h2>In progress on this device (${mine.length})</h2><div class="list">`; for(const v of mine){ const ph=await photosOf(v.id);
+          h+=`<div class="li" data-lv="${v.id}"><div class="t"><b>${esc(REPORTS[v.type].name)}${v.location?' · '+esc(v.location):''}</b><span>${esc([ausDate(v.date),v.visitNo?vNo(v):'Not uploaded yet'].join(' · '))}</span></div>${statusPill(v,ph)}</div>`; }
+        h+=`</div></div>`; }
       const st=job.settings||{};
       const f=(k,l,ph='')=>`<label>${l}</label><input data-s="${k}" value="${esc(st[k]||'')}" placeholder="${esc(ph)}">`;
-      h+=`<div class="card"><h2>Job details <span class="r muted">filled into each new inspection</span></h2>
+      h+=`<div class="card"><h2>Project details <span class="r muted">filled into each new inspection</span></h2>
         ${f('contractor','Contractor')}${f('contact','Contact')}<div class="row2"><div>${f('organisation','Organisation (report)')}</div><div>${f('attention','Attention')}</div></div>
         ${f('copiesTo','Copies to')}<div class="row2"><div>${f('engineer','Engineer')}</div><div>${f('authority','Authority','Council')}</div></div>
-        <button class="btn sec block" id="saveSet" style="margin-top:12px">Save job details</button></div>`;
+        <button class="btn sec block" id="saveSet" style="margin-top:12px">Save project details</button></div>`;
       const rv=(job.remoteVisits||[]).slice().sort((a,b)=>b.name.localeCompare(a.name));
       h+=`<div class="card"><h2>Site visits on OneDrive (${rv.length})</h2>${rv.length?`<div class="list">${rv.map(r=>{ const lv=localByFolder.get(r.id);
           return `<div class="li" data-rv="${r.id}"><div class="t"><b>${esc(r.name)}</b><span>${lv?'On this device':'Tap to open from OneDrive'}</span></div>${lv?statusPill(lv,[]):'<span class="pill">Open</span>'}</div>`; }).join('')}</div>`:'<div class="empty">No site visits yet.</div>'}</div>`;
@@ -995,7 +1010,8 @@ async function renderJob(id){
     $('#main').innerHTML=h;
     $('#setup')&&($('#setup').onclick=async e=>{ e.target.disabled=true; e.target.textContent='Setting up...'; try{ job=await setupJob(job); }catch(err){ toast(err.message); } draw(); });
     $('#saveSet')&&($('#saveSet').onclick=async e=>{ job.settings=job.settings||{}; $$('[data-s]').forEach(i=>job.settings[i.dataset.s]=i.value.trim()); e.target.disabled=true;
-      try{ if(!job.siteVisitsId) job=await setupJob(job); else await saveJobSettings(job); toast('Job details saved'); }catch(err){ toast(err.message); } e.target.disabled=false; });
+      try{ if(!job.siteVisitsId) job=await setupJob(job); else await saveJobSettings(job); toast('Project details saved'); }catch(err){ toast(err.message); } e.target.disabled=false; });
+    $$('[data-lv]').forEach(el=>el.onclick=()=>{ location.hash='visit/'+el.dataset.lv; });
     $$('[data-rv]').forEach(el=>el.onclick=async()=>{ const lv=localByFolder.get(el.dataset.rv); if(lv) return location.hash='visit/'+lv.id;
       el.querySelector('span').textContent='Opening...'; try{ const v=await openRemoteVisit(job,job.remoteVisits.find(r=>r.id===el.dataset.rv)); location.hash='visit/'+v.id; }catch(err){ toast(err.message); draw(); } });
     $$('[data-plan]').forEach(el=>el.onclick=()=>viewFile(plans.find(p=>p.id===el.dataset.plan),null,draw));
@@ -1017,18 +1033,18 @@ async function viewFile(p,markup,after,onChange){
 
 /* ---------- New inspection ---------- */
 async function renderNew(jobId){
-  header('New inspection');
+  header('New inspection',true,{to:jobId?'job/'+jobId:''});
   const jobs=signedIn()?(await all('jobs')).sort((a,b)=>a.name.localeCompare(b.name)):[];
   let sel=jobId||(jobs.length?'':'local'), type='';
   const draw=()=>{
-    $('#main').innerHTML=`<div class="card"><h2>Job</h2>
-      <select id="nJob"><option value="">Choose a job</option>${jobs.map(j=>`<option value="${j.id}"${sel===j.id?' selected':''}>${esc(j.name)}</option>`).join('')}<option value="local"${sel==='local'?' selected':''}>Not linked to a job (this device only)</option></select>
-      ${signedIn()&&!jobs.length?`<p class="muted">No job folders loaded. Open Home and tap Refresh under Jobs.</p>`:''}</div>
-      <div class="card"><h2>Inspection type</h2><div class="types">${TYPE_ORDER.map(k=>`<button data-t="${k}" class="${type===k?'on':''}"><b>${REPORTS[k].name}</b><span>${REPORTS[k].code} · ${REPORTS[k].long}</span></button>`).join('')}</div></div>
+    $('#main').innerHTML=`<div class="card"><h2>Project</h2>
+      <select id="nJob"><option value="">Choose a project</option>${jobs.map(j=>`<option value="${j.id}"${sel===j.id?' selected':''}>${esc(j.name)}</option>`).join('')}<option value="local"${sel==='local'?' selected':''}>Not linked to a project (this device only)</option></select>
+      ${signedIn()&&!jobs.length?`<p class="muted">No project folders loaded. Open Home and tap Refresh under Projects.</p>`:''}</div>
+      <div class="card"><h2>Inspection type</h2><div class="types">${TYPE_ORDER.map(k=>`<button data-t="${k}" class="${type===k?'on':''}"><b>${REPORTS[k].name}</b><span>${REPORTS[k].long}</span></button>`).join('')}</div></div>
       <button class="btn block" id="go"${sel&&type?'':' disabled'}>Start inspection</button>`;
     $('#nJob').onchange=e=>{ sel=e.target.value; draw(); };
     $$('[data-t]').forEach(b=>b.onclick=()=>{ type=b.dataset.t; draw(); });
-    $('#go').onclick=async()=>{ const v=await newVisit(type,sel==='local'?null:await get('jobs',sel)); location.hash='visit/'+v.id+'/details'; };
+    $('#go').onclick=async()=>{ const v=await newVisit(type,sel==='local'?null:await get('jobs',sel)); state.visit=v; location.replace('#visit/'+v.id+'/details'); };
   };
   draw();
 }
@@ -1045,7 +1061,7 @@ async function newVisit(type,job){
 /* ---------- Visit ---------- */
 function visitTabs(v){
   const def=REPORTS[v.type]; const t=[['details','Details','&#9998;']];
-  if(!def.noChecklist) t.push(['checklist',def.isNcr?'Items':'Checklist','&#10003;']);
+  if(!def.noChecklist) t.push(['checklist',def.isNcr?'Items':def.custom?'Items':'Checklist','&#10003;']);
   t.push(['photos','Photos','&#128247;']);
   if(v.jobId) t.push(['plans','Plans','&#128506;']);
   t.push(['report','Report','&#128196;']);
@@ -1059,25 +1075,29 @@ function saveSoon(v){ clearTimeout(saveTimer); v.updated=Date.now(); if(v.jobId)
   saveTimer=setTimeout(async()=>{ await saveVisit(v); scheduleSync(); },300); }
 function scheduleSync(ms=8000){ clearTimeout(syncTimer); if(!signedIn()) return; syncTimer=setTimeout(()=>syncAll(),ms); }
 async function renderVisit(){
-  const v=state.visit; header(v.project||REPORTS[v.type].name);
+  const v=state.visit; const projLink=v.jobId?'job/'+v.jobId:'';
+  header(v.project||REPORTS[v.type].name,true,{sub:[REPORTS[v.type].name,v.visitNo?vNo(v):'',ausDate(v.date)].filter(Boolean).join(' · '),link:v.jobId?projLink:null,to:projLink});
+  const hb=$('#hbtn'); hb.textContent=locked(v)?'Close':'Save draft'; hb.className='save'; hb.onclick=()=>saveAndClose(v);
   const ph=await photosOf(v.id); const items=itemsOf(v);
   const tabs=visitTabs(v); if(!tabs.find(t=>t[0]===state.tab)) state.tab='details';
   $('#tabs').hidden=false;
   const nChk=items.filter((_,i)=>v.checks[i+1]?.s).length;
-  $('#tabs').innerHTML=tabs.map(([k,l,i])=>{ const b=k==='checklist'&&!REPORTS[v.type].isNcr?`<span class="badge">${nChk}/${items.length}</span>`:k==='photos'&&ph.length?`<span class="badge">${ph.length}</span>`:k==='plans'&&(v.plans||[]).length?`<span class="badge">${v.plans.length}</span>`:'';
+  $('#tabs').innerHTML=tabs.map(([k,l,i])=>{ const b=k==='checklist'&&!REPORTS[v.type].isNcr&&items.length?`<span class="badge">${nChk}/${items.length}</span>`:k==='photos'&&ph.length?`<span class="badge">${ph.length}</span>`:k==='plans'&&(v.plans||[]).length?`<span class="badge">${v.plans.length}</span>`:'';
     return `<button data-t="${k}" class="${state.tab===k?'on':''}"><span class="i">${i}</span><span>${l}${b}</span></button>`}).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>{ location.hash=`visit/${v.id}/${b.dataset.t}`; });
   ({details:renderDetails,checklist:renderChecklist,photos:renderPhotos,plans:renderPlans,report:renderReport})[state.tab](v,ph);
 }
 const locked=v=>v.status==='issued';
+async function saveAndClose(v){ clearTimeout(saveTimer); v.updated=Date.now(); if(v.jobId) v.dirty=true; await saveVisit(v); scheduleSync(1500);
+  if(!locked(v)) toast(v.status==='draft'?'Draft saved':'Saved'); location.hash=v.jobId?'job/'+v.jobId:''; }
 
 async function renderDetails(v){
   const projects=(await all('projects')).sort((a,b)=>b.used-a.used);
   const f=(k,l,ph='',type='text',extra='')=>`<label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" type="${type}" value="${esc(v[k])}" placeholder="${esc(ph)}"${extra}>`;
   const def=REPORTS[v.type];
   $('#main').innerHTML=`${locked(v)?`<div class="info">The report has been issued. Changes here will not change the issued report.</div>`:''}
-  <div class="card"><h2>${esc(def.code)} ${esc(def.name)}</h2>
-    ${v.jobId?`<label>Job</label><input value="${esc(v.project)}" disabled>`:`${f('project','Project','e.g. C2223336 - Carrel Drive','text',' list="projList" autocomplete="off"')}<datalist id="projList">${projects.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>`}
+  <div class="card"><h2>${esc(def.name)}</h2>
+    ${v.jobId?`<label>Project</label><input value="${esc(v.project)}" disabled>`:`${f('project','Project','e.g. C2223336 - Carrel Drive','text',' list="projList" autocomplete="off"')}<datalist id="projList">${projects.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>`}
     <div class="row2"><div>${f('date','Date','','date')}</div><div>${v.jobId?`<label>S.V.R. No</label><input value="${esc(v.svr||'Given when issued')}" disabled>`:f('svr','S.V.R. No','e.g. 003')}</div></div>
     ${f('requestedBy','Requested by','e.g. contractor, council')}
     ${f('organisation','Organisation')}${f('attention','Attention')}${f('inspector','Inspected by')}
@@ -1106,7 +1126,7 @@ function renderChecklist(v){
   const items=itemsOf(v);
   const done=items.filter((_,i)=>v.checks[i+1]?.s).length;
   let h='';
-  if(def.custom) h+=`<div class="card"><h2>Your check items</h2>${(v.customItems||[]).map((t,i)=>`<div class="custom"><input data-ci="${i}" value="${esc(t)}"><button class="btn danger small" data-cdel="${i}">&#10005;</button></div>`).join('')||'<p class="muted" style="margin:0">Add the items you want to check. Use [square brackets] around options to make them tappable, e.g. Surface ([Sealed], [Gravel]).</p>'}
+  if(def.custom) h+=`<div class="card"><h2>Your check items (optional)</h2>${(v.customItems||[]).map((t,i)=>`<div class="custom"><input data-ci="${i}" value="${esc(t)}"><button class="btn danger small" data-cdel="${i}">&#10005;</button></div>`).join('')||'<p class="muted" style="margin:0">Leave empty for a comments-only report. Or add the items you want to check. Use [square brackets] around options to make them tappable, e.g. Surface ([Sealed], [Gravel]).</p>'}
     <div class="custom"><input id="ciNew" placeholder="Add a check item"><button class="btn small" id="ciAdd">Add</button></div></div>`;
   if(items.length) h+=`<div class="card"><h2>Check items</h2><div class="muted">${done} of ${items.length} checked</div><div class="progress"><i style="width:${100*done/items.length}%"></i></div></div><div class="card">`;
   items.forEach((spec,i)=>{ const n=i+1, c=v.checks[n]||{}; const sel=c.opts||[];
@@ -1168,7 +1188,7 @@ async function thumbFor(p){ if(p.thumb) return p.thumb; if(!p.remoteId||!signedI
 function renderPhotos(v,ph){
   const nRep=ph.filter(p=>p.report).length;
   let h=`<div class="card"><div class="btns"><button class="btn" id="cam">&#128247; Take photo</button><button class="btn sec" id="gal">Add from gallery</button></div>
-  <p class="muted" style="margin:10px 0 0">Take as many as you like. All photos are kept${v.jobId?' and uploaded to the job Photos folder':''}. Tap a photo and mark it <b>&#9733; In report</b> to put it in the report appendix.</p></div>`;
+  <p class="muted" style="margin:10px 0 0">Take as many as you like. All photos are kept${v.jobId?' and uploaded to the project Photos folder':''}. Tap a photo and mark it <b>&#9733; In report</b> to put it in the report appendix.</p></div>`;
   if(!ph.length) h+=`<div class="card empty">No photos yet.</div>`;
   else h+=`<div class="card"><h2>${ph.length} photos · ${nRep} in report</h2><div class="grid">${ph.map(p=>`<div class="ph" data-id="${p.id}"><img data-img="${p.id}" alt="" loading="lazy"><span class="s${p.report?' on':''}">${p.report?'&#9733;':'&#9734;'}</span>${p.item?`<span class="tag">Item ${p.item}</span>`:''}${v.jobId?`<span class="up">${p.remoteId?'&#9729;':'&#8987;'}</span>`:''}</div>`).join('')}</div></div>`;
   $('#main').innerHTML=h;
@@ -1215,7 +1235,7 @@ async function renderPlans(v){
   $('#addPlans').onclick=()=>addPlansSheet(v,job);
 }
 async function addPlansSheet(v,job){
-  if(!job) return toast('Job not found');
+  if(!job) return toast('Project not found');
   if((!job.plans||!job.plans.length)&&signedIn()&&navigator.onLine){ try{ job=await loadJob(job); }catch(e){} }
   const plans=latestPlans(job.plans||[]); const have=new Set(v.plans.map(p=>p.id)); const pref=REPORTS[v.type].disc||[];
   const groups={}; plans.forEach(p=>(groups[p.disc]=groups[p.disc]||[]).push(p));
@@ -1240,18 +1260,25 @@ async function renderReport(v,ph){
   const linked=!!v.jobId;
   const missing=[]; if(!v.project) missing.push('project'); if(!linked&&!v.svr) missing.push('S.V.R. No'); if(!v.inspector) missing.push('inspected by'); if(st.none&&items.length) missing.push(`${st.none} unchecked item${st.none>1?'s':''}`);
   let actions='';
+  const backBtn=linked?`<button class="btn sec block" id="toProj" style="margin-top:10px">Back to project</button>`:'';
   if(linked){
-    if(v.status==='draft') actions=`<button class="btn block" id="finish">Finish visit</button><p class="muted">Finishing adds the visit to the Site Visit Record. Everything uploads when you have signal.</p>`;
-    else if(v.status==='issued') actions=`<div class="info">Report issued: ${(v.reports||[]).map(r=>esc(r.name)+(r.pdf?' (Word and PDF)':' (Word)')).join(', ')}. Saved in the visit folder on OneDrive.</div><button class="btn sec block" id="dlWord">Download Word copy</button>`;
+    if(v.status==='draft') actions=`<div class="btns"><button class="btn sec" id="draft">Save draft</button><button class="btn" id="finish">Finish visit</button></div><p class="muted">Save draft keeps it on this device (and uploads it) so you can come back to it from the project. Finish adds the visit to the Site Visit Record.</p>`;
+    else if(v.status==='issued') actions=`<div class="info">Report issued: ${(v.reports||[]).map(r=>esc(r.name)+(r.pdf?' (Word and PDF)':' (Word)')).join(', ')}. Saved in the visit folder on OneDrive.</div>
+      <button class="btn sec block" id="reissue"${signedIn()?'':' disabled'}>Re-issue report (keeps S.V.R. ${esc(v.svr)}${v.svrNcr?', '+esc(v.svrNcr):''})</button>
+      <button class="btn sec block" id="dlWord" style="margin-top:10px">Download Word copy</button>${backBtn}`;
     else actions=`<button class="btn block" id="issue"${signedIn()?'':' disabled'}>Issue report${v.ncr?.enabled&&bad.length?' and NCR':''}</button>
       <button class="btn sec block" id="noRep" style="margin-top:10px">${v.status==='noreport'?'Marked as no report':'No report needed'}</button>
       <button class="btn sec block" id="preview" style="margin-top:10px">Preview Word report</button>
-      <p class="muted">Issuing gives the next S.V.R. number, saves the Word report${' '}and a PDF copy to the visit folder, and updates the Site Visit Record.${signedIn()?'':' Sign in to issue.'}</p>`;
+      <p class="muted">Issuing gives the next S.V.R. number, saves the Word report and a PDF copy to the visit folder, and updates the Site Visit Record.${signedIn()?'':' Sign in to issue.'}</p>${backBtn}`;
   } else actions=`<button class="btn block" id="mk">Create Word report</button>${v.ncr?.enabled&&bad.length?'<button class="btn sec block" id="mkNcr" style="margin-top:10px">Create NCR</button>':''}`;
   $('#main').innerHTML=`
   <div class="card"><h2>Comments</h2><textarea id="cmt" rows="8" placeholder="Comments for the report">${esc(v.comments)}</textarea>
     <button class="btn sec block" id="std" style="margin-top:10px">Insert standard wording</button></div>
-  ${bad.length?`<div class="card"><h2>Non-conformance</h2><label style="display:flex;gap:8px;align-items:center;color:var(--text);font-size:15px;margin:0 0 6px"><input type="checkbox" id="ncrOn"${v.ncr.enabled?' checked':''}> Also issue a Non-Conformance Report (CIV 4.4.5)</label>
+  <div class="card"><h2>Photos for the report <span class="r muted">${rep} of ${ph.length} selected</span></h2>
+    ${ph.length?`<p class="muted" style="margin-top:0">Tap photos to put them in the report appendix, in the order shown. All photos stay in the project Photos folder either way.</p><div class="grid">${ph.map(p=>`<div class="ph pick${p.report?' on':''}" data-pick="${p.id}"><img data-img="${p.id}" alt=""><span class="tick"></span>${p.report?`<span class="num">${ph.filter(x=>x.report).indexOf(p)+1}</span>`:''}${p.caption?`<span class="tag">${esc(p.caption.slice(0,24))}</span>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">No photos taken for this visit.</p>'}
+    ${(v.plans||[]).filter(p=>mkHasContent(v.markups?.[p.id])).map(p=>`<label style="display:flex;gap:8px;align-items:center;color:var(--text);font-size:15px;margin:12px 0 0"><input type="checkbox" data-mkrep="${p.id}"${v.markups[p.id].inReport?' checked':''}> Include plan markup ${esc(parseDrawing(p.name).sheet)}</label>`).join('')}
+  </div>
+  ${bad.length?`<div class="card"><h2>Non-conformance</h2><label style="display:flex;gap:8px;align-items:center;color:var(--text);font-size:15px;margin:0 0 6px"><input type="checkbox" id="ncrOn"${v.ncr.enabled?' checked':''}> Also issue a Non-Conformance Report</label>
     <div id="ncrBox"${v.ncr.enabled?'':' hidden'}>${v.ncr.items.map((x,i)=>`<div class="item"><div class="muted">${esc(x.item)}</div><input data-act="${i}" value="${esc(x.action)}" placeholder="Action required"></div>`).join('')}
     <label>NCR comments</label><textarea id="ncrCmt" rows="3">${esc(v.ncr.comments||'')}</textarea></div></div>`:''}
   <div class="card"><h2>Summary</h2><div class="sum">${items.length?`<span>&#10003; ${st.ok} OK</span><span>&#10007; ${st.bad} not OK</span><span>N/A ${st.na}</span><span>${st.none} unchecked</span>`:''}<span>&#128247; ${ph.length} photos</span><span>&#9733; ${rep} in report</span>${linked?`<span>${(v.plans||[]).filter(p=>mkHasContent(v.markups?.[p.id])).length} plans marked up</span>`:''}</div></div>
@@ -1262,19 +1289,26 @@ async function renderReport(v,ph){
   </div>
   <div class="card"><button class="btn danger block" id="delV">Remove from this device</button>${linked?'<p class="muted">Uploaded files stay on OneDrive.</p>':''}</div>`;
   $('#cmt').oninput=e=>{ v.comments=e.target.value; saveSoon(v); };
+  $$('[data-pick]').forEach(el=>el.onclick=async()=>{ const p=ph.find(x=>x.id===el.dataset.pick); p.report=!p.report; await put('photos',p); v.dirty=!!v.jobId; v.updated=Date.now(); await saveVisit(v); scheduleSync(); const y=window.scrollY; await renderReport(v,await photosOf(v.id)); window.scrollTo(0,y); });
+  (async()=>{ for(const p of ph){ const img=$(`[data-img="${p.id}"]`); if(!img) continue; const b=await thumbFor(p); if(b) img.src=blobURL(p.id+'t',b); } })();
+  $$('[data-mkrep]').forEach(el=>el.onchange=()=>{ v.markups[el.dataset.mkrep].inReport=el.checked; v.markups[el.dataset.mkrep].touched=true; saveSoon(v); });
+  $('#toProj')&&($('#toProj').onclick=()=>saveAndClose(v));
+  $('#draft')&&($('#draft').onclick=()=>saveAndClose(v));
+  $('#reissue')&&($('#reissue').onclick=e=>busy(e.target,'Re-issuing...',async()=>{ clearTimeout(saveTimer); await saveVisit(v); if(!navigator.onLine) throw new Error('No connection.');
+    const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length),reissue:true}); state.visit=await get('visits',v.id); toast('Report re-issued'); renderVisit(); for(const o of out) await deliver(o.docx,o.name+'.docx'); }));
   $('#std').onclick=()=>{ const s=standardWording(v); if(v.comments.trim()&&!confirm('Replace the current comments with the standard wording?')) return; v.comments=s; $('#cmt').value=s; saveSoon(v); };
   $('#ncrOn')&&($('#ncrOn').onchange=e=>{ v.ncr.enabled=e.target.checked; $('#ncrBox').hidden=!v.ncr.enabled; saveSoon(v); renderReport(v,ph); });
   $$('[data-act]').forEach(el=>el.oninput=()=>{ v.ncr.items[+el.dataset.act].action=el.value; saveSoon(v); });
   $('#ncrCmt')&&($('#ncrCmt').oninput=e=>{ v.ncr.comments=e.target.value; saveSoon(v); });
-  const busy=async(btn,label,fn)=>{ btn.disabled=true; const t=btn.textContent; btn.textContent=label; try{ await fn(); }catch(err){ console.error(err); alert(err.message); } btn.disabled=false; btn.textContent=t; };
+  var busy=async(btn,label,fn)=>{ btn.disabled=true; const t=btn.textContent; btn.textContent=label; try{ await fn(); }catch(err){ console.error(err); alert(err.message); } btn.disabled=false; btn.textContent=t; };
   $('#finish')&&($('#finish').onclick=e=>busy(e.target,'Finishing...',async()=>{ clearTimeout(saveTimer); v.status='finished'; v.finished=Date.now(); v.dirty=true; v.updated=Date.now(); await saveVisit(v); toast('Visit finished'); syncAll().then(()=>renderVisit()); renderVisit(); }));
   $('#issue')&&($('#issue').onclick=e=>busy(e.target,'Issuing...',async()=>{ clearTimeout(saveTimer); await saveVisit(v); if(!navigator.onLine) throw new Error('No connection. Issue the report when you have signal.');
     const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length)}); state.visit=await get('visits',v.id); toast('Report issued'); renderVisit();
     for(const o of out) await deliver(o.docx,o.name+'.docx'); }));
   $('#noRep')&&($('#noRep').onclick=async()=>{ v.status='noreport'; v.dirty=true; v.updated=Date.now(); await saveVisit(v); scheduleSync(500); renderVisit(); });
-  $('#preview')&&($('#preview').onclick=e=>busy(e.target,'Building...',async()=>{ const b=await buildDocx(def.tpl,{...reportData(v,v.type,'(preview)'),...await reportImages(v)}); await deliver(b,`${jobNoOfVisit(v)} - Preview ${typeName(v)} ${ymd(v.date)}.docx`); }));
-  $('#dlWord')&&($('#dlWord').onclick=e=>busy(e.target,'Building...',async()=>{ const b=await buildDocx(def.tpl,{...reportData(v,v.type,v.svr),...await reportImages(v)}); await deliver(b,`${jobNoOfVisit(v)} - SVR${v.svr} ${typeName(v)} ${ymd(v.date)}.docx`); }));
-  $('#mk')&&($('#mk').onclick=e=>busy(e.target,'Creating...',async()=>{ const b=await buildDocx(def.tpl,{...reportData(v,v.type,v.svr),...await reportImages(v)}); window.__lastDocx=b;
+  $('#preview')&&($('#preview').onclick=e=>busy(e.target,'Building...',async()=>{ const b=await buildDocx(tplOf(v),{...reportData(v,v.type,'(preview)'),...await reportImages(v)}); await deliver(b,`${jobNoOfVisit(v)} - Preview ${typeName(v)} ${ymd(v.date)}.docx`); }));
+  $('#dlWord')&&($('#dlWord').onclick=e=>busy(e.target,'Building...',async()=>{ const b=await buildDocx(tplOf(v),{...reportData(v,v.type,v.svr),...await reportImages(v)}); await deliver(b,`${jobNoOfVisit(v)} - SVR${v.svr} ${typeName(v)} ${ymd(v.date)}.docx`); }));
+  $('#mk')&&($('#mk').onclick=e=>busy(e.target,'Creating...',async()=>{ const b=await buildDocx(tplOf(v),{...reportData(v,v.type,v.svr),...await reportImages(v)}); window.__lastDocx=b;
     await deliver(b,safeName(`${jobNoOfVisit(v)} - SVR${v.svr||'-'} ${typeName(v)} ${ymd(v.date)}`)+'.docx'); v.exported=Date.now(); await saveVisit(v); rememberProject(v); toast('Word report created'); }));
   $('#mkNcr')&&($('#mkNcr').onclick=e=>busy(e.target,'Creating...',async()=>{ const b=await buildDocx('ncr',reportData(v,'ncr',v.svr)); await deliver(b,safeName(`${jobNoOfVisit(v)} - NCR ${ymd(v.date)}`)+'.docx'); }));
   $('#zip')&&($('#zip').onclick=e=>busy(e.target,'Saving...',()=>exportZip(v,ph)));
@@ -1299,7 +1333,7 @@ async function exportZip(v,ph){
 (async()=>{
   await openDB();
   // upgrade v0.1 visits
-  for(const v of await all('visits')){ if(!v.status){ v.status=v.exported?'finished':'draft'; v.plans=v.plans||[]; v.markups=v.markups||{}; await put('visits',v); } }
+  for(const v of await all('visits')){ if(v.type==='inspection'){ v.type='general'; await put('visits',v); } if(!v.status){ v.status=v.exported?'finished':'draft'; v.plans=v.plans||[]; v.markups=v.markups||{}; await put('visits',v); } }
   await initAuth(); setDot();
   onSyncDone=async()=>{ if(!location.hash||location.hash==='#') renderHome(); else if(state.visit&&location.hash.startsWith('#visit/')) await mergeSync(state.visit); };
   route();
