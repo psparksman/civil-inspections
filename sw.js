@@ -1,5 +1,5 @@
 // Civil Inspections Tools offline cache. The name below changes whenever any app file changes.
-const C='ci-3b3373fbaf';
+const C='ci-8b9443bae6';
 const FILES=["./", "fonts/inter-400.woff2", "fonts/inter-600.woff2", "fonts/inter-700.woff2", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "templates/concrete.docx", "templates/general.docx", "templates/inspection.docx", "templates/ncr.docx", "templates/pavement.docx", "templates/quu.docx", "templates/register.docx", "templates/services.docx", "vendor/jszip.min.js", "vendor/msal-browser.min.js", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs"];
 // Install: fetch every file fresh (not from the browser's own cache) so a new version is never built from old files.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.concat(['config.js']).map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(!r.ok) throw new Error(f+' '+r.status);return c.put(f,r);})))));self.skipWaiting();});

@@ -154,6 +154,8 @@ details.fold[open] summary{margin-bottom:6px}
 #viewer .msg{color:#fff;text-align:center;padding:40px}
 @media (min-width:700px){main{padding-top:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.types{grid-template-columns:repeat(3,1fr)}header{padding-left:16px;padding-right:16px}}
 @media print{header,nav.tabs{display:none}}
+
+.tips{margin:12px 0 0;padding-left:22px;font-size:14px;color:var(--text)}.tips li{margin:0 0 4px}.tips b{font-weight:600}.tips.big{font-size:16px;margin-top:4px}.tips.big li{margin-bottom:12px}.tips.big b{display:block}
 </style>
 </head>
 <body>
@@ -166,7 +168,7 @@ details.fold[open] summary{margin-bottom:6px}
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script>"use strict";
-const APP_VERSION = '0.2.2';
+const APP_VERSION = '0.2.3';
 const CFG = Object.assign({clientId:'', authority:'https://login.microsoftonline.com/common', scopes:['User.Read','Files.ReadWrite']}, window.CI_CONFIG||{});
 
 /* ---------- Helpers ---------- */
@@ -179,6 +181,7 @@ const pad2=n=>String(n).padStart(2,'0');
 const todayISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const ymd=iso=>(iso||'').replace(/-/g,'');                       // 20261215
 const ausDate=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${+d}/${m}/${y}`; };
+const photoTime=t=>{ if(!t) return ''; const d=new Date(t); let h=d.getHours(); const ap=h<12?'am':'pm'; h=h%12||12; return `${h}:${pad2(d.getMinutes())} ${ap}, ${d.getDate()}/${pad2(d.getMonth()+1)}/${d.getFullYear()}`; }; // 2:15 pm, 16/12/2026
 const hhmm=t=>{const d=new Date(t);return pad2(d.getHours())+pad2(d.getMinutes())};
 const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._,()#&'-]+/gu,' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,110).replace(/[. ]+$/,'');
 const settings=()=>{ try{return JSON.parse(localStorage.getItem('ci-settings')||'{}')}catch(e){return {}} };
@@ -850,7 +853,7 @@ async function reportImages(v){
   const ph=(await photosOf(v.id)).filter(p=>p.report);
   const photos=[];
   for(let i=0;i<ph.length;i++){ const p=ph[i]; const b=await photoBlob(p); if(!b) throw new Error(`Photo ${i+1} for the report is not on this device and could not be downloaded. Check your connection.`);
-    photos.push({blob:b,caption:`Photo ${photos.length+1}${p.caption?': '+p.caption:''}${p.item?` (Item ${p.item})`:''}`}); }
+    photos.push({blob:b,caption:`Photo ${photos.length+1}${p.caption?': '+p.caption:''}${p.item?` (Item ${p.item})`:''}${p.time?`${p.caption||p.item?'. ':': '}Taken ${photoTime(p.time)}`:''}`}); }
   const plans=[];
   for(const [planId,mk] of Object.entries(v.markups||{})){
     if(!mk.inReport||!mkHasContent(mk)) continue;
@@ -1116,7 +1119,7 @@ function renderHelp(){
     <ol><li><b>Before you leave (or while you have signal):</b> open the project, tap <b>New inspection</b> and choose the type. On the <b>Plans</b> tab add the drawings you will need. They are saved on the device so they open without signal.</li>
     <li><b>Details:</b> where you are inspecting and who asked for it. The contractor and contact details fill in from the project.</li>
     <li><b>Checklist:</b> for each item tap &#10003; (OK), &#10007; (not OK) or N/A. Tap the options shown as buttons, such as the pavement level or pipe size. Anything crossed asks for a note saying what is wrong.</li>
-    <li><b>Photos:</b> take as many as you like. Every photo is saved to the project Photos folder. You choose the few that go in the report later.</li>
+    <li><b>Photos:</b> take more than you think you need. Take a context photo first (where is it on the site), then the detail (what is wrong with it). Every photo is saved to the project Photos folder with the time it was taken. You choose the few that go in the report later.</li>
     <li><b>Plans:</b> open a drawing, tap Highlight and drag over the area inspected, or drop numbered pins.</li>
     <li><b>Report tab:</b> write the comments (or tap Insert standard wording), then tap <b>Finish visit</b>. That logs the visit in the Site Visit Record. Not finished? Tap <b>Save draft</b> and come back to it from the project.</li>
     <li><b>Issue the report</b> (on site or back at the office, on any device): open the visit from the project, pick the photos for the appendix and tap <b>Issue report</b>. The app gives it the next S.V.R. number and saves the Word and PDF report in the visit folder. If no report is needed, tap <b>No report needed</b>.</li></ol></div>
@@ -1371,14 +1374,23 @@ async function addFiles(files){
 $('#camIn').onchange=e=>{ addFiles([...e.target.files]); e.target.value=''; };
 $('#galIn').onchange=e=>{ addFiles([...e.target.files]); e.target.value=''; };
 async function thumbFor(p){ if(p.thumb) return p.thumb; if(!p.remoteId||!signedIn()) return null; const b=await thumbBlob(p.remoteId); if(b){ p.thumb=b; await put('photos',p); } return b; }
+const PHOTO_TIPS=[['Take more than you think you need.','You can leave them out of the report later.'],['Context first.','Stand back and show where it is, for example where the stormwater pipe sits on the site.'],['Then the detail.','Move in and show what matters, for example the crack in the pipe.']];
+const tipsShown=new Set(); // the reminder shows the first time photos are added in each inspection
+function photoPrompt(v,label,go){
+  if(tipsShown.has(v.id)) return go(); tipsShown.add(v.id);
+  const d=sheet(`<h3>Before you take photos</h3><ol class="tips big">${PHOTO_TIPS.map(t=>`<li><b>${t[0]}</b> ${t[1]}</li>`).join('')}</ol>
+    <button class="btn block" id="tipGo" style="margin-top:14px">${label}</button>`);
+  $('#tipGo',d).onclick=()=>{ d.remove(); go(); };
+}
 function renderPhotos(v,ph){
   const nRep=ph.filter(p=>p.report).length;
   let h=`<div class="card"><div class="btns"><button class="btn" id="cam">&#128247; Take photo</button><button class="btn sec" id="gal">Add from gallery</button></div>
-  <p class="muted" style="margin:10px 0 0">Take as many as you like. All photos are kept${v.jobId?' and uploaded to the project Photos folder':''}. Tap a photo to add a caption or mark it <b>&#9733; In report</b>. You can also pick the report photos later on the Report tab.</p></div>`;
+  <ol class="tips">${PHOTO_TIPS.map(t=>`<li><b>${t[0]}</b> ${t[1]}</li>`).join('')}</ol>
+  <p class="muted" style="margin:10px 0 0">All photos are kept${v.jobId?' and uploaded to the project Photos folder':''}, with the time each was taken. Tap a photo to add a caption or mark it <b>&#9733; In report</b>.</p></div>`;
   if(!ph.length) h+=`<div class="card empty">No photos yet.</div>`;
   else h+=`<div class="card"><h2>${ph.length} photo${ph.length===1?'':'s'} · ${nRep} in report</h2>${v.jobId?'<p class="muted" style="margin:0 0 8px">&#9729; uploaded &nbsp; &#8987; waiting to upload</p>':''}<div class="grid">${ph.map(p=>`<div class="ph" data-id="${p.id}"><img data-img="${p.id}" alt="" loading="lazy"><span class="s${p.report?' on':''}">${p.report?'&#9733;':'&#9734;'}</span>${p.item?`<span class="tag">Item ${p.item}</span>`:''}${v.jobId?`<span class="up">${p.remoteId?'&#9729;':'&#8987;'}</span>`:''}</div>`).join('')}</div></div>`;
   $('#main').innerHTML=h;
-  $('#cam').onclick=()=>$('#camIn').click(); $('#gal').onclick=()=>$('#galIn').click();
+  $('#cam').onclick=()=>photoPrompt(v,'Take photo',()=>$('#camIn').click()); $('#gal').onclick=()=>photoPrompt(v,'Choose photos',()=>$('#galIn').click());
   $$('.ph').forEach(el=>el.onclick=()=>photoSheet(ph.find(p=>p.id===el.dataset.id)));
   (async()=>{ for(const p of ph){ const img=$(`[data-img="${p.id}"]`); if(!img) continue; const b=await thumbFor(p); if(b) img.src=blobURL(p.id+'t',b); } })();
 }
@@ -1387,7 +1399,7 @@ async function photoSheet(p){
   const d=sheet(`<img id="pImg" alt=""><button class="star${p.report?' on':''}" id="pStar">${p.report?'&#9733; In report':'&#9734; Add to report'}</button>
     <label>Caption</label><input id="pCap" value="${esc(p.caption||'')}" placeholder="e.g. Proof roll at CH120, no deflection">
     ${items.length?`<label>Check item</label><select id="pItem"><option value="">None</option>${items.map((s,i)=>`<option value="${i+1}"${p.item==i+1?' selected':''}>${i+1}. ${esc(plainItem(s.t).slice(0,60))}</option>`).join('')}</select>`:''}
-    <p class="muted">${new Date(p.time).toLocaleString('en-AU')}${p.remoteName?' · '+esc(p.remoteName):''}</p>
+    <p class="muted">Taken ${photoTime(p.time)}${p.remoteName?' · '+esc(p.remoteName):''}</p>
     ${p.remoteId?'<p class="muted">Uploaded photos stay in the project Photos folder. To leave one out of the report, do not mark it In report.</p>':''}
     <div class="btns">${p.remoteId?'':'<button class="btn danger" id="pDel">Delete</button>'}<button class="btn" id="pDone">Done</button></div>`);
   const src=p.blob||p.thumb; if(src) $('#pImg',d).src=blobURL(p.id+(p.blob?'':'t'),src);

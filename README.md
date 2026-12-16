@@ -4,7 +4,7 @@ Site inspection web app for Kehoe Myers Consulting Engineers (KMCE). It replaces
 
 **App address:** https://psparksman.github.io/civil-inspections/
 
-Current version: **0.2.2** (16 December 2026). Trial stage, not yet rolled out to staff.
+Current version: **0.2.3** (16 December 2026). Trial stage, not yet rolled out to staff.
 
 ## What it does
 
