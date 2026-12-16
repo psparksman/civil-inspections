@@ -1,10 +1,13 @@
 {
  "name": "Civil Inspections Tools",
  "short_name": "Inspections",
+ "id": "./",
  "start_url": "./",
+ "scope": "./",
  "display": "standalone",
- "background_color": "#f3f4f7",
- "theme_color": "#1d2b5c",
+ "background_color": "#f7f8f9",
+ "theme_color": "#ffffff",
+ "description": "Site inspection reports for Kehoe Myers Consulting Engineers",
  "icons": [
   {
    "src": "icon-192.png",

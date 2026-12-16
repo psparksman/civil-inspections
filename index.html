@@ -3,127 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d2b5c">
-<title>Inspections</title>
+<meta name="theme-color" content="#ffffff">
+<title>Civil Inspections Tools</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>[hidden]{display:none!important}
-:root{--navy:#1d2b5c;--navy2:#2f4185;--bg:#f3f4f7;--card:#fff;--line:#d9dce4;--text:#1b1f2a;--muted:#667085;--ok:#1f8a4c;--bad:#c62828;--na:#6b7280;--star:#e0a100;--warnbg:#fff6e0}
+<style>/* Civil Inspections Tools. Colours, font and corner radius follow Civil Design Tools; control sizes are larger for touch. */
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:400;src:url(fonts/inter-400.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:600;src:url(fonts/inter-600.woff2) format("woff2")}
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:700;src:url(fonts/inter-700.woff2) format("woff2")}
+[hidden]{display:none!important}
+:root{--bg:#fff;--bg-subtle:#f7f8f9;--bg-hover:#eef0f2;--bg-selected:#e8eaf2;--border:#e6e8ea;--input-border:#b9c0c7;--text:#1f2328;--text-muted:#5b6168;--accent:#232c64;--accent-hover:#1a2150;--success:#2e7d5b;--warning:#8a5a00;--danger:#b42318;--shadow:0 1px 2px #1018280f,0 8px 24px #10182814;
+  --navy:var(--accent);--navy2:var(--accent);--card:var(--bg);--line:var(--border);--muted:var(--text-muted);--ok:var(--success);--bad:var(--danger);--na:#5b6168;--star:#e0a100;--warnbg:#fff8e8}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
-a{color:var(--navy2)}
-header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px 10px;display:flex;align-items:center;gap:6px;padding-top:max(12px,env(safe-area-inset-top))}
-header h1{font-size:18px;margin:0;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-header h1.link{cursor:pointer}
-header h1 small{display:block;font-size:12.5px;font-weight:400;opacity:.8;overflow:hidden;text-overflow:ellipsis}
-.pick{position:relative}.pick .tick{position:absolute;inset:0;border:3px solid transparent;border-radius:8px}.pick.on .tick{border-color:var(--star);background:rgba(224,161,0,.18)}.pick .num{position:absolute;top:4px;right:4px;background:var(--star);color:#000;font-weight:700;border-radius:99px;min-width:22px;height:22px;font-size:13px;display:flex;align-items:center;justify-content:center}
-#hbtn.save{background:rgba(255,255,255,.16);font-weight:600}
-header button{background:transparent;border:0;color:#fff;font-size:15px;padding:6px 8px;border-radius:6px;font-family:inherit}
-header button:active{background:rgba(255,255,255,.15)}
-#syncDot{width:10px;height:10px;border-radius:50%;background:#9aa3bd;display:inline-block}
-#syncDot.on{background:#4cd27f}#syncDot.busy{background:#ffc845}#syncDot.err{background:#ff6b6b}
+html,body{margin:0;background:var(--bg-subtle);color:var(--text);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--text);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;align-items:center;gap:8px;min-height:56px;padding-top:max(8px,env(safe-area-inset-top))}
+header .logo{background:var(--accent);color:#fff;letter-spacing:.02em;border-radius:8px;flex:none;display:grid;place-items:center;width:32px;height:32px;font-size:13px;font-weight:700}
+header h1{font-size:16px;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+header h1.link{cursor:pointer;color:var(--accent)}
+header h1 small{display:block;font-size:12.5px;font-weight:400;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis}
+header button{background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:600;padding:0 12px;border-radius:8px;min-height:40px;min-width:40px;cursor:pointer;white-space:nowrap}
+header button:empty{display:none}
+header button:active{background:var(--bg-hover)}
+#back{font-size:20px;padding:0}
+#hbtn.save{background:var(--accent);border-color:var(--accent);color:#fff}
+#syncDot{width:10px;height:10px;border-radius:50%;background:#b9c0c7;display:inline-block;flex:none}
+#syncDot.on,.dotx.on{background:var(--success)}#syncDot.busy,.dotx.busy{background:#e0a100}#syncDot.err,.dotx.err{background:var(--danger)}
+.dotx{width:10px;height:10px;border-radius:50%;background:#b9c0c7;display:inline-block}
 main{max-width:860px;margin:0 auto;padding:14px 12px 120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.card h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2);margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;text-align:right}
+label{display:block;font-size:13px;color:var(--text-muted);margin:10px 0 4px}
 .card>label:first-of-type{margin-top:0}
-input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text)}
-input[type=checkbox]{width:auto}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--input-border);border-radius:8px;background:var(--bg);color:var(--text);min-height:46px}
+input:disabled{background:var(--bg-subtle);color:var(--text-muted)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:none}
 textarea{min-height:120px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--navy2);outline-offset:0;border-color:transparent}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px #232c641f}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;padding:12px 16px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;min-height:48px;text-decoration:none;cursor:pointer}
-.btn.sec{background:#fff;color:var(--navy)}
-.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
-.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;min-height:48px;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:var(--accent-hover)}
+.btn.sec{background:var(--bg);color:var(--text);border-color:var(--input-border)}
+.btn.sec:hover{background:var(--bg-hover)}
+.btn.danger{background:var(--bg);color:var(--danger);border-color:var(--danger)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
 .btn.block{width:100%}
-.btn:disabled{opacity:.5}
+.btn:disabled{opacity:.5;cursor:default}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns .btn{flex:1}
-.stack>*+*{margin-top:10px}
-.muted{color:var(--muted);font-size:14px}
-.list .li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.muted{color:var(--text-muted);font-size:14px}
+.chev{color:var(--text-muted);font-size:22px;line-height:1}
+.list .li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--border);cursor:pointer;min-height:56px}
 .list .li:first-child{border-top:0;padding-top:0}
 .list .li .t{flex:1;min-width:0}
 .list .li .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.list .li .t span{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:#eef0f6;color:var(--navy2);white-space:nowrap}
-.pill.ok{background:#e3f4ea;color:var(--ok)}.pill.warn{background:var(--warnbg);color:#7a5800}.pill.bad{background:#fde8e8;color:var(--bad)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs button{flex:1;background:none;border:0;font:inherit;font-size:12.5px;padding:9px 2px 11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+.list .li .t span{display:block;color:var(--text-muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--bg-hover);color:var(--text-muted);white-space:nowrap}
+.pill.sel{background:var(--bg-selected);color:var(--accent)}
+.pill.ok{background:#e7f3ec;color:var(--success)}.pill.warn{background:#fbf1dc;color:var(--warning)}.pill.bad{background:#fbe9e7;color:var(--danger)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;border-top:3px solid transparent;font-size:12.5px;padding:7px 2px 10px;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;cursor:pointer}
 nav.tabs button .i{font-size:19px;line-height:1}
-nav.tabs button.on{color:var(--navy);font-weight:600}
-nav.tabs .badge{font-size:10.5px;background:var(--navy);color:#fff;border-radius:99px;padding:0 5px;margin-left:2px}
-.item{padding:12px 0;border-top:1px solid var(--line)}
+nav.tabs button.on{color:var(--accent);font-weight:700;border-top-color:var(--accent);background:var(--bg-selected)}
+nav.tabs .badge{font-size:10.5px;background:var(--accent);color:#fff;border-radius:999px;padding:0 5px;margin-left:2px;font-weight:600}
+.item{padding:14px 0;border-top:1px solid var(--border)}
 .item:first-of-type{border-top:0;padding-top:0}
 .item .head{display:flex;gap:10px}
-.item .no{flex:0 0 26px;height:26px;border-radius:50%;background:#eef0f6;color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
-.item .txt{flex:1}
-.opt{display:inline-block;border:1.5px solid var(--navy2);color:var(--navy2);border-radius:99px;padding:3px 11px;margin:3px 2px;font-size:14px;cursor:pointer;user-select:none}
-.opt.on{background:var(--navy2);color:#fff}
-.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0 36px}
-.chk button{font:inherit;font-weight:700;padding:10px 0;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--muted);min-height:44px}
-.chk button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.chk button.bad.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.item .no{flex:0 0 28px;height:28px;border-radius:50%;background:var(--bg-selected);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.item .txt{flex:1;padding-top:2px}
+.opt{display:inline-flex;align-items:center;border:1.5px solid var(--input-border);color:var(--text);background:var(--bg);border-radius:999px;padding:4px 14px;margin:2px;min-height:36px;font-size:15px;line-height:1.2;cursor:pointer;user-select:none}
+.opt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.chk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0 38px}
+.chk button{font-weight:700;font-size:18px;padding:8px 0;border-radius:8px;border:1.5px solid var(--input-border);background:var(--bg);color:var(--text-muted);min-height:46px;cursor:pointer}
+.chk button.ok.on{background:var(--success);border-color:var(--success);color:#fff}
+.chk button.bad.on{background:var(--danger);border-color:var(--danger);color:#fff}
+.chk button.na{font-size:15px}
 .chk button.na.on{background:var(--na);border-color:var(--na);color:#fff}
-.sub{margin:8px 0 0 36px}
+.sub{margin:8px 0 0 38px}
 .sub input{font-size:15px;padding:9px 10px}
-.addnote{background:none;border:0;color:var(--navy2);font:inherit;font-size:14px;padding:6px 0 0 36px}
-.progress{height:6px;background:#e5e7ee;border-radius:9px;overflow:hidden;margin-top:8px}
-.progress i{display:block;height:100%;background:var(--ok)}
+.addnote{background:none;border:0;color:var(--accent);font-size:14px;padding:10px 0 2px 38px;cursor:pointer;min-height:36px}
+.progress{height:6px;background:var(--bg-hover);border-radius:9px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;background:var(--success)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#dde;cursor:pointer}
+.ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg-hover);cursor:pointer}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .s{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 7px;font-size:13px}
+.ph img:not([src]){visibility:hidden}
+.ph .s{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:1px 7px;font-size:13px}
 .ph .s.on{background:var(--star);color:#000}
-.ph .tag{position:absolute;left:4px;bottom:4px;background:rgba(29,43,92,.85);color:#fff;border-radius:6px;padding:0 6px;font-size:12px}
-.ph .up{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.85);border-radius:6px;padding:0 5px;font-size:12px}
-.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet .in{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.ph .tag{position:absolute;left:4px;bottom:4px;right:4px;background:rgba(35,44,100,.88);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:fit-content;max-width:calc(100% - 8px)}
+.ph .up{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.88);border-radius:6px;padding:0 5px;font-size:12px}
+.pick .tick{position:absolute;inset:0;border:3px solid transparent;border-radius:8px}
+.pick.on .tick{border-color:var(--star);background:rgba(224,161,0,.18)}
+.pick .num{position:absolute;top:4px;right:4px;background:var(--star);color:#000;font-weight:700;border-radius:999px;min-width:24px;height:24px;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
 .sheet img{width:100%;max-height:50vh;object-fit:contain;background:#111;border-radius:8px}
 .sheet h3{margin:0 0 10px;font-size:17px}
-.star{font:inherit;font-weight:600;width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--star);background:#fff;color:#7a5800;margin-top:10px;min-height:48px}
+.star{font-weight:600;width:100%;padding:12px;border-radius:8px;border:1.5px solid var(--star);background:var(--bg);color:var(--warning);margin-top:10px;min-height:48px;cursor:pointer}
 .star.on{background:var(--star);color:#000}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;font-size:15px;max-width:90vw;text-align:center}
-.warn{background:var(--warnbg);border:1px solid #f0d48a;color:#6b4e00;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
-.info{background:#eef3ff;border:1px solid #c8d4f5;color:#203070;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;font-size:15px;max-width:90vw;text-align:center;box-shadow:var(--shadow)}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;background:var(--text);color:#fff;border-radius:10px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+#upd span{flex:1}#upd .btn{background:#fff;color:var(--text);border-color:#fff}
+.warn{background:var(--warnbg);border:1px solid #e0b24a;color:#6b4600;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+.info{background:var(--bg-selected);border:1px solid #cfd3e6;color:var(--accent);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.sum span{font-size:13px;padding:3px 9px;border-radius:99px;background:#eef0f6}
-.empty{text-align:center;color:var(--muted);padding:26px 10px}
+.sum span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--bg-hover)}
+.empty{text-align:center;color:var(--text-muted);padding:22px 10px}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.types button{font:inherit;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:84px;cursor:pointer}
-.types button b{display:block;color:var(--navy)}
-.types button span{font-size:13px;color:var(--muted)}
-.types button.on{border-color:var(--navy2);background:#f2f5ff}
+.types button{text-align:left;background:var(--bg);border:1.5px solid var(--input-border);border-radius:10px;padding:12px;min-height:84px;cursor:pointer}
+.types button b{display:block;color:var(--accent)}
+.types button span{font-size:13px;color:var(--text-muted)}
+.types button.on{border-color:var(--accent);background:var(--bg-selected);box-shadow:inset 0 0 0 1px var(--accent)}
 .disc{margin-top:12px}
-.disc h4{margin:0 0 4px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.plan{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.disc h4{margin:0 0 4px;font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.plan{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);cursor:pointer;min-height:52px}
 .plan:first-of-type{border-top:0}
 .plan .t{flex:1;min-width:0}
 .plan .t b{font-weight:600}
-.plan .t span{display:block;color:var(--muted);font-size:13px}
-.plan input[type=checkbox]{width:22px;height:22px}
+.plan .t span{display:block;color:var(--text-muted);font-size:13px;overflow-wrap:anywhere}
 .custom{display:flex;gap:8px;margin-top:8px}
 .custom input{flex:1}
-/* viewer */
-#viewer{position:fixed;inset:0;z-index:30;background:#3a3f4b;display:flex;flex-direction:column}
-#viewer .bar{display:flex;align-items:center;gap:4px;background:var(--navy);color:#fff;padding:8px;padding-top:max(8px,env(safe-area-inset-top));flex-wrap:wrap}
+.steps .step{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.steps .step:first-child{border-top:0;padding-top:0}
+.steps .n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--bg-selected);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.steps .done .n{background:#e7f3ec;color:var(--success)}
+.steps .t{flex:1;min-width:0}.steps .t b{display:block;font-weight:600}.steps .t span{display:block;color:var(--text-muted);font-size:14px}
+.steps .done .t b{font-weight:400;color:var(--text-muted)}
+details.fold summary{list-style:none;cursor:pointer}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary h2{margin:0}
+details.fold summary h2::before{content:"\25B8";font-size:14px}
+details.fold[open] summary h2::before{content:"\25BE"}
+details.fold[open] summary{margin-bottom:6px}
+.help ol,.help ul{margin:0;padding-left:20px}.help li{margin:0 0 8px}.help p{margin:0 0 10px}.help p:last-child,.help li:last-child{margin-bottom:0}.help .pill{margin-right:2px}
+/* drawing viewer */
+#viewer{-webkit-user-select:none;user-select:none;position:fixed;inset:0;z-index:30;background:#5b6168;display:flex;flex-direction:column}
+#viewer .bar{display:flex;align-items:center;gap:6px;background:var(--bg);color:var(--text);border-bottom:1px solid var(--border);padding:8px;padding-top:max(8px,env(safe-area-inset-top));flex-wrap:wrap}
 #viewer .bar b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:80px}
-#viewer .bar button{background:rgba(255,255,255,.12);border:0;color:#fff;font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;min-height:40px}
-#viewer .bar button.on{background:#ffc845;color:#000}
+#viewer .bar button{background:var(--bg);border:1px solid var(--input-border);color:var(--text);font-size:14px;font-weight:600;padding:8px 12px;border-radius:8px;min-height:44px;min-width:44px;cursor:pointer}
+#viewer .bar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #viewer .scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
 #viewer .page{position:relative;margin:0 auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 #viewer canvas{display:block}
 #viewer .ov{position:absolute;left:0;top:0}
 #viewer .ov.draw{touch-action:none;cursor:crosshair}
 #viewer .msg{color:#fff;text-align:center;padding:40px}
-@media (min-width:700px){main{padding-top:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.types{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px){main{padding-top:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.types{grid-template-columns:repeat(3,1fr)}header{padding-left:16px;padding-right:16px}}
+@media print{header,nav.tabs{display:none}}
 </style>
 </head>
 <body>
-<header><button id="back" hidden aria-label="Back">&#8592;</button><h1 id="title">Inspections</h1><span id="syncDot" title=""></span><button id="hbtn"></button></header>
+<header><button id="back" hidden aria-label="Back">&#8592;</button><span class="logo" id="logo" aria-hidden="true">CI</span><h1 id="title">Civil Inspections Tools</h1><span id="syncDot" title=""></span><button id="hbtn"></button></header>
 <main id="main"><div class="card empty">Loading...</div></main>
 <nav class="tabs" id="tabs" hidden></nav>
 <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
@@ -132,7 +166,7 @@ nav.tabs .badge{font-size:10.5px;background:var(--navy);color:#fff;border-radius
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script>"use strict";
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.2.2';
 const CFG = Object.assign({clientId:'', authority:'https://login.microsoftonline.com/common', scopes:['User.Read','Files.ReadWrite']}, window.CI_CONFIG||{});
 
 /* ---------- Helpers ---------- */
@@ -146,7 +180,7 @@ const todayISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6
 const ymd=iso=>(iso||'').replace(/-/g,'');                       // 20261215
 const ausDate=iso=>{ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${+d}/${m}/${y}`; };
 const hhmm=t=>{const d=new Date(t);return pad2(d.getHours())+pad2(d.getMinutes())};
-const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._,()#&'-]+/gu,' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
+const safeName=s=>String(s).replace(/[^\p{L}\p{N} ._,()#&'-]+/gu,' ').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,110).replace(/[. ]+$/,'');
 const settings=()=>{ try{return JSON.parse(localStorage.getItem('ci-settings')||'{}')}catch(e){return {}} };
 const saveSettings=s=>{ try{localStorage.setItem('ci-settings',JSON.stringify(s))}catch(e){} };
 function toast(msg,ms=2400){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
@@ -165,8 +199,8 @@ function openDB(){ return new Promise((res,rej)=>{
     if(!d.objectStoreNames.contains('jobs')) d.createObjectStore('jobs',{keyPath:'id'});
     if(!d.objectStoreNames.contains('files')) d.createObjectStore('files',{keyPath:'id'});
   };
-  r.onsuccess=()=>{db=r.result;res()}; r.onerror=()=>rej(r.error); }); }
-function tx(store,mode,fn){ return new Promise((res,rej)=>{ const t=db.transaction(store,mode); const s=t.objectStore(store); const out=fn(s); t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out); t.onerror=()=>rej(t.error); }); }
+  r.onsuccess=()=>{db=r.result; db.onversionchange=()=>db.close(); res()}; r.onerror=()=>rej(r.error); }); }
+function tx(store,mode,fn){ return new Promise((res,rej)=>{ const t=db.transaction(store,mode); const s=t.objectStore(store); const out=fn(s); t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error||new Error('Could not save to this device')); }); }
 const put=(s,v)=>tx(s,'readwrite',st=>st.put(v));
 const del=(s,k)=>tx(s,'readwrite',st=>st.delete(k));
 const get=(s,k)=>tx(s,'readonly',st=>st.get(k));
@@ -289,13 +323,13 @@ function latestPlans(list){ // keep latest revision of each sheet, flag duplicat
 /* ---------- Microsoft sign-in and Graph ---------- */
 const GRAPH = CFG.graphBase || 'https://graph.microsoft.com/v1.0';
 let msalApp=null, account=null;
-const auth={ready:false,error:null};
+const auth={ready:false,error:null,expired:false};
 
 async function initAuth(){
   if(CFG.testToken){ account={name:'Test User',username:'test@example.com'}; auth.ready=true; return; }
   if(!CFG.clientId || !window.msal){ auth.ready=true; return; }
   try{
-    msalApp=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:CFG.authority,redirectUri:location.origin+location.pathname},
+    msalApp=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:CFG.authority,redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},
       cache:{cacheLocation:'localStorage'}});
     await msalApp.initialize();
     const r=await msalApp.handleRedirectPromise();
@@ -307,15 +341,23 @@ async function initAuth(){
 }
 const signedIn=()=>!!account;
 const canSignIn=()=>!!(CFG.clientId||CFG.testToken);
-function signIn(){ if(!msalApp) return toast('Sign-in is not set up yet'); msalApp.loginRedirect({scopes:CFG.scopes,prompt:'select_account'}); }
+function signIn(){ if(!msalApp) return toast('Sign-in is not set up yet'); if(!navigator.onLine) return toast('No connection. Sign in when you have signal.'); msalApp.loginRedirect({scopes:CFG.scopes,prompt:'select_account'}); }
+// The Microsoft session lapses about once a day. Never redirect in the middle of an inspection: flag it and let the person sign in when it suits.
+function signInAgain(){ if(!msalApp||!account) return signIn(); if(!navigator.onLine) return toast('No connection. Sign in when you have signal.'); msalApp.acquireTokenRedirect({scopes:CFG.scopes,account}); }
+async function checkSession(){ // called once at start, in the background
+  if(!msalApp||!account||!navigator.onLine) return;
+  try{ await token(); }catch(e){
+    if(auth.expired&&!location.hash.slice(1)&&!document.querySelector('.sheet')){ let last=0; try{ last=+sessionStorage.getItem('ci-reauth')||0; }catch(_){}
+      if(Date.now()-last>600000){ try{ sessionStorage.setItem('ci-reauth',Date.now()); }catch(_){} signInAgain(); } } }
+}
 async function signOut(){ if(msalApp&&account){ await msalApp.logoutRedirect({account}); } account=null; }
 async function token(){
   if(CFG.testToken) return CFG.testToken;
   if(!msalApp||!account) throw new Error('Not signed in');
-  try{ return (await msalApp.acquireTokenSilent({scopes:CFG.scopes,account})).accessToken; }
+  try{ const t=(await msalApp.acquireTokenSilent({scopes:CFG.scopes,account})).accessToken; auth.expired=false; return t; }
   catch(e){
-    if(e instanceof msal.InteractionRequiredAuthError){ if(navigator.onLine) msalApp.acquireTokenRedirect({scopes:CFG.scopes,account}); throw new Error('Signing in again'); }
-    throw e;
+    if(e instanceof msal.InteractionRequiredAuthError){ auth.expired=true; throw new GraphError(401,'Sign in again to keep uploading.'); }
+    throw new GraphError(0,'No connection');
   }
 }
 class GraphError extends Error{ constructor(status,msg){ super(msg); this.status=status; } }
@@ -326,6 +368,7 @@ async function g(path,{method='GET',body=null,headers={},raw=false,abs=false}={}
     if(body&&!(body instanceof Blob)&&!(body instanceof ArrayBuffer)&&!(body instanceof Uint8Array)&&typeof body==='object'){ h['Content-Type']='application/json'; body=JSON.stringify(body); }
     let r; try{ r=await fetch(url,{method,headers:h,body}); }catch(e){ throw new GraphError(0,'No connection'); }
     if((r.status===429||r.status===503||r.status===504)&&attempt<2){ await sleep(1000*(+r.headers.get('Retry-After')||2)); continue; }
+    if(r.status===401){ auth.expired=true; throw new GraphError(401,'Sign in again to keep uploading.'); }
     if(!r.ok){ let m=r.statusText; try{ const j=await r.json(); m=j.error?.message||m; }catch(e){} throw new GraphError(r.status,m); }
     if(raw) return r;
     if(r.status===204) return null;
@@ -346,15 +389,19 @@ async function ensureFolder(parentId,name){
   try{ return await g(`/me/drive/items/${parentId}/children`,{method:'POST',body:{name,folder:{},'@microsoft.graph.conflictBehavior':'fail'}}); }
   catch(e){ if(e.status===409) return findChild(parentId,name); throw e; }
 }
-async function uploadFile(parentId,name,blob){
-  if(blob.size<=3.5e6) return g(`/me/drive/items/${parentId}:/${encName(name)}:/content`,{method:'PUT',body:blob,headers:{'Content-Type':blob.type||'application/octet-stream'}});
-  const s=await g(`/me/drive/items/${parentId}:/${encName(name)}:/createUploadSession`,{method:'POST',body:{item:{'@microsoft.graph.conflictBehavior':'replace'}}});
+// conflict:'fail' refuses to overwrite a file of the same name (error status 409). Default replaces.
+async function uploadFile(parentId,name,blob,{conflict}={}){
+  if(blob.size<=3.5e6) return g(`/me/drive/items/${parentId}:/${encName(name)}:/content${conflict?'?@microsoft.graph.conflictBehavior='+conflict:''}`,{method:'PUT',body:blob,headers:{'Content-Type':blob.type||'application/octet-stream'}});
+  const s=await g(`/me/drive/items/${parentId}:/${encName(name)}:/createUploadSession`,{method:'POST',body:{item:{'@microsoft.graph.conflictBehavior':conflict||'replace'}}});
   const CH=327680*10; let res=null;
   for(let i=0;i<blob.size;i+=CH){ const part=blob.slice(i,Math.min(i+CH,blob.size));
-    const r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${i}-${i+part.size-1}/${blob.size}`},body:part});
-    if(!r.ok&&r.status!==202) throw new GraphError(r.status,'Upload failed'); if(r.status===200||r.status===201) res=await r.json(); }
+    let r; try{ r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${i}-${i+part.size-1}/${blob.size}`},body:part}); }catch(e){ throw new GraphError(0,'No connection'); }
+    if(!r.ok&&r.status!==202) throw new GraphError(r.status,r.status===409?'A file with that name already exists':'Upload failed'); if(r.status===200||r.status===201) res=await r.json(); }
   return res;
 }
+// Replace the content of an existing file. With etag, fails with status 412 if someone else changed the file since it was read.
+async function uploadById(id,blob,etag){ return g(`/me/drive/items/${id}/content`,{method:'PUT',body:blob,headers:Object.assign({'Content-Type':blob.type||'application/octet-stream'},etag?{'If-Match':etag}:{})}); }
+async function renameItem(id,name){ return g(`/me/drive/items/${id}`,{method:'PATCH',body:{name}}); }
 async function download(id,params=''){ const r=await g(`/me/drive/items/${id}/content${params}`,{raw:true}); return r.blob(); }
 async function thumbBlob(id){ try{ const r=await g(`/me/drive/items/${id}/thumbnails/0/medium/content`,{raw:true}); return await r.blob(); }catch(e){ return null; } }
 
@@ -536,7 +583,8 @@ async function loadJob(job){
     const sv=await children(job.siteVisitsId);
     const sf=sv.find(k=>k.file&&/project settings\.json$/i.test(k.name))||sv.find(k=>k.file&&/job settings\.json$/i.test(k.name));
     if(sf){ try{ job.settings=JSON.parse(await (await download(sf.id)).text()); job.settingsId=sf.id; }catch(e){}
-      if(/job settings/i.test(sf.name)){ try{ await g(`/me/drive/items/${sf.id}`,{method:'PATCH',body:{name:settingsName(job)}}); }catch(e){} } }
+      if(/job settings/i.test(sf.name)){ try{ await renameItem(sf.id,settingsName(job)); }catch(e){} } }
+    else job.settingsId=null;
     job.remoteVisits=sv.filter(k=>k.folder&&/^\d{8} - V\d{3}/.test(k.name)).map(k=>({id:k.id,name:k.name,mod:k.lastModifiedDateTime}));
   } else job.remoteVisits=[];
   job.refreshed=Date.now(); job.ready=!!(job.siteVisitsId&&job.photosId&&job.plansId&&job.registerId);
@@ -552,10 +600,13 @@ async function setupJob(job){
   await saveJobSettings(job);
   return loadJob(job);
 }
-async function saveJobSettings(job){
-  const s=Object.assign({app:'Civil Inspections Tools',version:1,jobNo:job.no,jobName:job.title},job.settings||{});
-  const it=await uploadFile(job.siteVisitsId,settingsName(job),new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));
-  job.settingsId=it.id; await put('jobs',job);
+async function saveJobSettings(job){ // read the current file first so the S.V.R. counter set by another device is never lowered
+  let cur={}; if(job.settingsId){ try{ cur=JSON.parse(await (await download(job.settingsId)).text()); }catch(e){ if(e.status!==404) throw e; job.settingsId=null; } }
+  const s=Object.assign({app:'Civil Inspections Tools',version:1},cur,job.settings||{},{jobNo:job.no,jobName:job.title});
+  const last=Math.max(+cur.lastSvr||0,+(job.settings||{}).lastSvr||0); if(last) s.lastSvr=last;
+  const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'});
+  const it=job.settingsId?await uploadById(job.settingsId,blob):await uploadFile(job.siteVisitsId,settingsName(job),blob);
+  job.settings=s; job.settingsId=it.id; await put('jobs',job);
 }
 async function createJob(no,title){
   const s=settings(); const f=await g(`/me/drive/items/${s.jobsRootId}/children`,{method:'POST',body:{name:safeName(`${no} - ${title}`),folder:{},'@microsoft.graph.conflictBehavior':'fail'}});
@@ -613,43 +664,67 @@ function syncNcrItems(v){ // keep v.ncr.items in step with crossed items, keepin
 /* ---------- Visit names ---------- */
 const vNo=v=>'V'+pad3(v.visitNo||0);
 const visitFolderName=v=>safeName(`${ymd(v.date)} - ${vNo(v)} ${typeName(v)}${v.location?' '+v.location:''}`);
-const jobNoOfVisit=v=>v.jobNo||((v.project||'').split(/\s+-\s+/)[0])||'Job';
+const jobNoOfVisit=v=>v.jobNo||((v.project||'').split(/\s+-\s+/)[0])||'Project';
 
 /* ---------- Sync ---------- */
 const syncState={busy:false,last:null,error:null,pending:0};
-function setDot(){ const d=$('#syncDot'); if(!d) return; d.className=!signedIn()?'':syncState.busy?'busy':syncState.error?'err':'on'; d.title=syncState.error||''; }
+function setDot(){ const d=$('#syncDot'); if(!d) return; const bad=syncState.error||auth.expired;
+  d.className=!signedIn()?'':syncState.busy?'busy':bad?'err':'on';
+  d.title=!signedIn()?'Not signed in':syncState.busy?'Uploading':auth.expired?'Sign in again to keep uploading':syncState.error||'Connected to OneDrive'; }
 function needsSync(v,ph){ return v.jobId && (v.dirty || !v.remote?.dataId || ph.some(p=>p.blob&&!p.remoteId) || (v.status!=='draft'&&!v.remote?.registered)); }
 async function pendingCount(){ let n=0; for(const v of await all('visits')){ if(!v.jobId) continue; if(needsSync(v,await photosOf(v.id))) n++; } return n; }
+// One upload job at a time. Background sync and Issue report both go through this queue so they never upload the same file twice.
+let syncChain=Promise.resolve();
+function queued(fn){ const run=syncChain.then(fn); syncChain=run.catch(()=>{}); return run; }
+const syncVisit=id=>queued(()=>syncVisitNow(id));
 async function syncAll(){
   if(syncState.busy||!signedIn()||!navigator.onLine) return;
   syncState.busy=true; syncState.error=null; setDot();
-  try{
-    for(const v of await all('visits')){ if(!v.jobId) continue; const ph=await photosOf(v.id); if(needsSync(v,ph)) await syncVisit(v.id); }
-    syncState.last=Date.now();
-  }catch(e){ console.error(e); syncState.error=e.message; }
+  let firstErr=null;
+  for(const v of await all('visits')){ if(!v.jobId) continue;
+    try{ const ph=await photosOf(v.id); if(needsSync(v,ph)) await syncVisit(v.id); }
+    catch(e){ console.error(e); firstErr=firstErr||e; if(e.status===0||e.status===401) break; } // one bad visit must not hold up the rest
+  }
+  if(firstErr) syncState.error=firstErr.message||String(firstErr); else syncState.last=Date.now();
   syncState.busy=false; syncState.pending=await pendingCount(); setDot(); onSyncDone();
 }
 let onSyncDone=()=>{};
-async function jobFor(v){ let job=await get('jobs',v.jobId); if(!job) throw new Error('Project not found'); if(!job.siteVisitsId||!job.photosId||!job.registerId) job=await loadJob(job); if(!job.ready) job=await setupJob(job); return job; }
-async function syncVisit(id){
-  let v=await get('visits',id); const job=await jobFor(v);
+async function jobFor(v){ let job=await get('jobs',v.jobId); if(!job) throw new Error('The project folder for this inspection was not found. Open Home and tap Refresh under Projects.'); if(!job.siteVisitsId||!job.photosId||!job.registerId) job=await loadJob(job); if(!job.ready) job=await setupJob(job); return job; }
+async function syncVisitNow(id){
+  let v=await get('visits',id); if(!v||!v.jobId) return; const job=await jobFor(v);
   const started=v.updated;
   if(!v.visitNo){
     const sv=await children(job.siteVisitsId);
     let max=0; for(const k of sv){ const m=k.name.match(/^\d{8} - V(\d{3})/); if(m) max=Math.max(max,+m[1]); }
-    try{ const reg=await registerOpen(await download(job.registerId)); max=Math.max(max,registerMax(reg).v); }catch(e){}
+    try{ max=Math.max(max,registerMax(await registerOpen(await download(job.registerId))).v); }catch(e){}
+    for(const x of await all('visits')) if(x.jobId===job.id&&x.id!==v.id) max=Math.max(max,x.visitNo||0);
     v.visitNo=max+1; v.remote={}; await put('visits',v);
   }
   v.remote=v.remote||{};
-  const fname=v.remote.folderName||visitFolderName(v);
-  if(!v.remote.folderId){ v.remote.folderId=(await ensureFolder(job.siteVisitsId,fname)).id; v.remote.folderName=fname; await put('visits',v); }
-  if(!v.remote.photoFolderId){ v.remote.photoFolderId=(await ensureFolder(job.photosId,fname)).id; await put('visits',v); }
-  // photos
+  const want=visitFolderName(v);
+  if(!v.remote.folderId){ v.remote.folderId=(await ensureFolder(job.siteVisitsId,want)).id; v.remote.folderName=want; await put('visits',v); }
+  if(!v.remote.photoFolderId){ v.remote.photoFolderId=(await ensureFolder(job.photosId,v.remote.folderName)).id; await put('visits',v); }
+  // Keep the folder names in step with the date, type and location until the report is issued
+  if(v.remote.folderName!==want&&v.status!=='issued'){
+    try{ await renameItem(v.remote.folderId,want); v.remote.folderName=want; await put('visits',v);
+      try{ await renameItem(v.remote.photoFolderId,want); }catch(e){ if(e.status!==409) throw e; } }
+    catch(e){ if(e.status!==409) throw e; } // a folder of that name already exists: keep the old name
+  }
+  // photos: never overwrite a photo another device has uploaded under the same number
   const ph=await photosOf(v.id); let seq=ph.reduce((a,p)=>Math.max(a,p.seq||0),0);
   for(const p of ph){ if(p.remoteId||!p.blob) continue;
     if(!p.seq){ p.seq=++seq; }
-    p.remoteName=`${job.no} - ${ymd(v.date)} ${vNo(v)} Photo ${pad2(p.seq)}.jpg`;
-    const it=await uploadFile(v.remote.photoFolderId,p.remoteName,p.blob); p.remoteId=it.id; await put('photos',p); }
+    for(let tries=0;;tries++){
+      p.remoteName=`${job.no} - ${ymd(v.date)} ${vNo(v)} Photo ${pad2(p.seq)}.jpg`;
+      try{ const it=await uploadFile(v.remote.photoFolderId,p.remoteName,p.blob,{conflict:'fail'}); p.remoteId=it.id; break; }
+      catch(e){ if(e.status!==409||tries>4) throw e;
+        const ex=await children(v.remote.photoFolderId);
+        const same=ex.find(k=>k.name.toLowerCase()===p.remoteName.toLowerCase()&&k.size===p.blob.size);
+        if(same){ p.remoteId=same.id; break; } // our own earlier upload
+        let mx=seq; for(const k of ex){ const m=k.name.match(/Photo (\d+)\.jpe?g$/i); if(m) mx=Math.max(mx,+m[1]); }
+        p.seq=seq=mx+1; }
+    }
+    await put('photos',p); }
   // plan markups
   v.remote.markups=v.remote.markups||{};
   for(const [planId,mk] of Object.entries(v.markups||{})){
@@ -663,38 +738,72 @@ async function syncVisit(id){
   v.jobNo=job.no; v.project=`${job.no} - ${job.title}`;
   const data=await visitData(v);
   const it=await uploadFile(v.remote.folderId,`${job.no} - ${vNo(v)} Visit data.json`,new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  v.remote.dataId=it.id;
-  // register line once finished
-  if(v.status!=='draft'&&!v.remote.registered){
-    await registerWrite(job,v); v.remote.registered=true;
-  }
-  const cur=await get('visits',v.id); if(cur&&cur.updated!==started){ v.dirty=true; v.updated=cur.updated; Object.assign(cur,{visitNo:v.visitNo,remote:v.remote,jobNo:v.jobNo}); await put('visits',cur); return; }
+  v.remote.dataId=it.id; v.remote.dataTag=it.eTag||null;
+  // Site Visit Record line once finished; rewritten if the date, purpose, inspector or S.V.R. changes
+  if(v.status!=='draft'){ const line=JSON.stringify(regVals(v));
+    if(!v.remote.registered||v.remote.regLine!==line){ await put('visits',Object.assign(await get('visits',v.id)||v,{visitNo:v.visitNo,remote:v.remote,jobNo:v.jobNo}));
+      await registerUpdate(job,reg=>registerUpsert(reg,regVals(v))); v.remote.registered=true; v.remote.regLine=line; } }
+  const cur=await get('visits',v.id); if(!cur) return;
+  if(cur.updated!==started){ Object.assign(cur,{visitNo:v.visitNo,remote:v.remote,jobNo:v.jobNo,dirty:true}); await put('visits',cur); return; }
   v.dirty=false; v.syncedAt=Date.now(); await put('visits',v);
 }
 const regHead=job=>({project:`${job.no} - ${job.title}`,contractor:job.settings?.contractor||'',contact:job.settings?.contact||''});
-async function registerWrite(job,v,svrText){
-  const reg=await registerOpen(await download(job.registerId));
-  registerUpsert(reg,[pad3(v.visitNo),ausDate(v.date),v.requestedBy||'',purposeSentence(v),v.inspector||'',svrText??(v.svrNcr?`${v.svr}, ${v.svrNcr}`:(v.svr||''))]);
-  const b=await registerSave(reg,regHead(job));
-  try{ await uploadFile(job.id,job.registerName||`${job.no} - Site Visit Record.docx`,b); }
-  catch(e){ if(e.status===423) throw new Error('The Site Visit Record is open in Word. Close it and sync again.'); throw e; }
+const regVals=v=>[pad3(v.visitNo),ausDate(v.date),v.requestedBy||'',purposeSentence(v),v.inspector||'',v.svrNcr?`${v.svr}, ${v.svrNcr}`:(v.svr||'')];
+// Read, change and save the Site Visit Record. If another device saved it in between, read it again and retry.
+async function registerUpdate(job,fn){
+  for(let a=0;;a++){
+    if(!job.registerId) throw new Error('The Site Visit Record was not found in the project folder.');
+    let meta; try{ meta=await itemById(job.registerId); }catch(e){ if(e.status===404&&a===0){ await loadJob(job); continue; } throw e; }
+    const reg=await registerOpen(await download(job.registerId)); const out=fn(reg);
+    const b=await registerSave(reg,regHead(job));
+    try{ await uploadById(job.registerId,b,a<2?meta.eTag:null); return out; }
+    catch(e){ if(e.status===412&&a<2) continue;
+      if(e.status===423||e.status===409) throw new GraphError(423,'The Site Visit Record is open in Word. Close it and tap Sync now.'); throw e; }
+  }
+}
+// Take the next S.V.R. number(s). The count is kept in Project settings.json as well as read from the Site Visit Record,
+// so a number is never used twice even if the record could not be updated (for example while it was open in Word).
+async function reserveSvr(job,count){
+  for(let a=0;;a++){
+    const sv=await children(job.siteVisitsId);
+    const sf=sv.find(k=>k.file&&/project settings\.json$/i.test(k.name));
+    let s={}; if(sf){ try{ s=JSON.parse(await (await download(sf.id)).text()); }catch(e){} }
+    let max=+s.lastSvr||0;
+    try{ max=Math.max(max,registerMax(await registerOpen(await download(job.registerId))).s); }
+    catch(e){ if(!s.lastSvr) throw new Error('Could not read the Site Visit Record to work out the next S.V.R. number.'); }
+    for(const x of await all('visits')) if(x.jobId===job.id) for(const n of [x.svr,x.svrNcr]) max=Math.max(max,parseInt(n)||0);
+    const out=Object.assign({app:'Civil Inspections Tools',version:1},job.settings||{},s,{jobNo:job.no,jobName:job.title,lastSvr:max+count});
+    const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
+    try{ const it=sf?await uploadById(sf.id,blob,a<2?sf.eTag:null):await uploadFile(job.siteVisitsId,settingsName(job),blob,a<2?{conflict:'fail'}:{});
+      job.settings=out; job.settingsId=it.id; await put('jobs',job); return max+1; }
+    catch(e){ if((e.status===412||e.status===409)&&a<2) continue; throw e; }
+  }
 }
 async function visitData(v){
   const ph=await photosOf(v.id);
   const {dirty,remote,...rest}=v;
   return {app:'Civil Inspections Tools',appVersion:APP_VERSION,...rest,
+    refs:{photoFolderId:remote?.photoFolderId||null,markupIds:remote?.markupIds||{}},
     photos:ph.map(p=>({name:p.remoteName,seq:p.seq,time:p.time,caption:p.caption,item:p.item,report:p.report,w:p.w,h:p.h}))};
 }
+// Load a visit from its OneDrive folder (first open on this device, or to pick up changes made on another device).
 async function openRemoteVisit(job,rv){
   const kids=await children(rv.id);
   const df=kids.find(k=>/visit data\.json$/i.test(k.name)); if(!df) throw new Error('No visit data in that folder');
   const data=JSON.parse(await (await download(df.id)).text());
+  if(data.type==='inspection') data.type='general';
+  if(!REPORTS[data.type]) throw new Error('This visit was saved by a newer version of the app. Reload the app to update it.');
   const existing=(await all('visits')).find(x=>x.remote?.folderId===rv.id);
   const id=existing?.id||data.id||uid();
-  const photosMeta=data.photos||[]; delete data.photos; delete data.app; delete data.appVersion;
-  const pf=await findChild(job.photosId,rv.name);
-  const v={...data,id,jobId:job.id,jobNo:job.no,project:`${job.no} - ${job.title}`,dirty:false,
-    remote:{...(existing?.remote||{}),folderId:rv.id,folderName:rv.name,photoFolderId:pf?.id,dataId:df.id,registered:true}};
+  const photosMeta=data.photos||[], refs=data.refs||{}; delete data.photos; delete data.app; delete data.appVersion; delete data.refs;
+  let pf=null; if(refs.photoFolderId){ try{ pf=await itemById(refs.photoFolderId); }catch(e){} }
+  if(!pf) pf=await findChild(job.photosId,rv.name);
+  // marked-up plan images saved in the visit folder, so the report can use them on a device that has not opened the plan
+  const markupIds={...(refs.markupIds||{})};
+  for(const p of data.plans||[]){ const k=kids.find(k=>k.name.toLowerCase().endsWith(`plan markup ${parseDrawing(p.name).sheet}.jpg`.toLowerCase())); if(k) markupIds[p.id]=k.id; }
+  const v={...data,id,jobId:job.id,jobNo:job.no,project:`${job.no} - ${job.title}`,dirty:false,syncedAt:Date.now(),
+    remote:{...(existing?.remote||{}),folderId:rv.id,folderName:rv.name,photoFolderId:pf?.id||null,dataId:df.id,dataTag:df.eTag||null,markupIds,registered:data.status!=='draft'}};
+  v.checks=v.checks||{}; v.plans=v.plans||[]; v.markups=v.markups||{}; v.customItems=v.customItems||[]; v.ncrItems=v.ncrItems||[]; v.status=v.status||'draft';
   await put('visits',v);
   if(pf){
     const have=new Map((await photosOf(id)).map(p=>[p.remoteName,p]));
@@ -706,6 +815,17 @@ async function openRemoteVisit(job,rv){
     }
   }
   return v;
+}
+// Has another device changed this visit since this device last synced it? Returns the fresh visit, or null if nothing changed.
+async function refreshIfChanged(v){
+  if(!v.jobId||!v.remote?.dataId||!v.remote?.folderId||v.dirty||!signedIn()||!navigator.onLine) return null;
+  let it; try{ it=await itemById(v.remote.dataId); }catch(e){ return null; }
+  const changed=v.remote.dataTag?it.eTag!==v.remote.dataTag:Date.parse(it.lastModifiedDateTime)>(v.syncedAt||0)+15000;
+  if(!changed) return null;
+  const cur=await get('visits',v.id); if(!cur||cur.dirty||cur.updated!==v.updated) return null; // edited here in the meantime: this device wins
+  const job=await get('jobs',v.jobId); if(!job) return null;
+  try{ let name=v.remote.folderName; try{ name=(await itemById(v.remote.folderId)).name; }catch(e){}
+    return await openRemoteVisit(job,{id:v.remote.folderId,name}); }catch(e){ console.warn(e); return null; }
 }
 async function photoBlob(p){ if(p.blob) return p.blob; if(!p.remoteId) return null; const b=await download(p.remoteId); return b; }
 
@@ -729,28 +849,30 @@ function reportData(v,key,svr){
 async function reportImages(v){
   const ph=(await photosOf(v.id)).filter(p=>p.report);
   const photos=[];
-  for(let i=0;i<ph.length;i++){ const p=ph[i]; const b=await photoBlob(p); if(!b) continue;
-    photos.push({blob:b,caption:`Photo ${i+1}${p.caption?': '+p.caption:''}${p.item?` (Item ${p.item})`:''}`}); }
+  for(let i=0;i<ph.length;i++){ const p=ph[i]; const b=await photoBlob(p); if(!b) throw new Error(`Photo ${i+1} for the report is not on this device and could not be downloaded. Check your connection.`);
+    photos.push({blob:b,caption:`Photo ${photos.length+1}${p.caption?': '+p.caption:''}${p.item?` (Item ${p.item})`:''}`}); }
   const plans=[];
   for(const [planId,mk] of Object.entries(v.markups||{})){
     if(!mk.inReport||!mkHasContent(mk)) continue;
     const plan=(v.plans||[]).find(p=>p.id===planId); let img=null;
-    const f=await get('files',planId); if(f) img=await renderMarkupImage(f.blob,mk);
-    else if(v.remote?.markupIds?.[planId]&&signedIn()) img=await download(v.remote.markupIds[planId]);
-    if(img) plans.push({blob:img,caption:`Plan markup: ${plan?plan.name.replace(/\.pdf$/i,''):''}`,max:2400});
+    let f=await get('files',planId);
+    if(f) img=await renderMarkupImage(f.blob,mk);
+    if(!img&&v.remote?.markupIds?.[planId]&&signedIn()&&navigator.onLine){ try{ img=await download(v.remote.markupIds[planId]); }catch(e){} }
+    if(!img&&plan&&signedIn()&&navigator.onLine){ try{ f=await cacheFile(plan); img=await renderMarkupImage(f.blob,mk); }catch(e){} }
+    if(!img) throw new Error(`The marked-up plan ${plan?parseDrawing(plan.name).sheet:''} could not be loaded for the report. Check your connection, or untick it on the Report tab.`);
+    plans.push({blob:img,caption:`Plan markup: ${plan?plan.name.replace(/\.pdf$/i,''):''}`,max:2400});
   }
   return {photos,plans};
 }
-async function issueReport(v,{withNcr,reissue}={}){
+// Issue (or re-issue) the report. A visit keeps its S.V.R. number once it has one, so re-issuing or retrying never takes a new number.
+const issueReport=(v,opts)=>queued(()=>issueNow(v,opts));
+async function issueNow(v,{withNcr}={}){
   const job=await jobFor(v);
-  await syncVisit(v.id); v=await get('visits',v.id);
-  const reg=await registerOpen(await download(job.registerId));
-  let next=registerMax(reg).s+1;
-  let svr, svrNcr=null;
-  if(reissue&&v.svr){ svr=v.svr; if(withNcr) svrNcr=v.svrNcr||pad3(next); }
-  else { svr=pad3(next); svrNcr=withNcr?pad3(next+1):null; }
-  v.svr=svr; v.svrNcr=svrNcr;
-  const imgs=await reportImages(v);
+  try{ await syncVisitNow(v.id); }catch(e){ if(e.status!==423) throw e; } // record open in Word: the report can still be issued, the record catches up later
+  v=await get('visits',v.id); if(!v.remote?.folderId) throw new Error('The visit has not uploaded yet. Check your connection and try again.');
+  const imgs=await reportImages(v); // load everything before a number is taken
+  const need=(v.svr?0:1)+(withNcr&&!v.svrNcr?1:0);
+  if(need){ let n=await reserveSvr(job,need); if(!v.svr) v.svr=pad3(n++); if(withNcr&&!v.svrNcr) v.svrNcr=pad3(n); await put('visits',v); }
   const out=[];
   const mk=async(key,num,label)=>{
     const blob=await buildDocx(tplOf(v,key),{...reportData(v,key,num),...(key===v.type?imgs:{photos:[],plans:[]})});
@@ -759,14 +881,14 @@ async function issueReport(v,{withNcr,reissue}={}){
     let pdf=null; try{ const pb=await download(it.id,'?format=pdf'); if(pb&&pb.size>500){ await uploadFile(v.remote.folderId,name+'.pdf',pb); pdf=pb; } }catch(e){ console.warn('PDF conversion failed',e); }
     out.push({name,docx:blob,pdf});
   };
-  await mk(v.type,svr,typeName(v));
-  if(withNcr) await mk('ncr',svrNcr,'Non-Conformance');
-  registerUpsert(reg,[pad3(v.visitNo),ausDate(v.date),v.requestedBy||'',purposeSentence(v),v.inspector||'',svrNcr?`${svr}, ${svrNcr}`:svr]);
-  try{ await uploadFile(job.id,job.registerName||`${job.no} - Site Visit Record.docx`,await registerSave(reg,regHead(job))); }
-  catch(e){ if(e.status===423) toast('Report saved, but the Site Visit Record is open in Word. It will update on the next sync.',5000); else throw e; v.remote.registered=false; }
-  v.status='issued'; v.issued=Date.now(); v.reports=out.map(o=>({name:o.name,pdf:!!o.pdf}));
-  v.dirty=true; await put('visits',v); await syncVisit(v.id);
-  return out;
+  await mk(v.type,v.svr,typeName(v));
+  if(withNcr) await mk('ncr',v.svrNcr,'Non-Conformance');
+  v=Object.assign(await get('visits',v.id),{svr:v.svr,svrNcr:v.svrNcr});
+  v.status='issued'; v.issued=Date.now(); v.reports=out.map(o=>({name:o.name,pdf:!!o.pdf})); v.dirty=true; v.updated=Date.now();
+  v.remote.registered=false; await put('visits',v);
+  let warn=null;
+  try{ await syncVisitNow(v.id); }catch(e){ warn=e.status===423?'The report is saved, but the Site Visit Record is open in Word so it was not updated. Close it and tap Sync now.':'The report is saved. The final upload did not finish and will retry: '+e.message; }
+  out.warn=warn; return out;
 }
 
 /* ---------- PDF plans: viewer and markup ---------- */
@@ -793,7 +915,7 @@ function drawMarkup(ctx,W,H,pg,scaleRef){
 }
 async function renderMarkupImage(pdfBlob,mk){
   try{
-    const lib=await pdfjs(); const doc=await lib.getDocument({data:new Uint8Array(await pdfBlob.arrayBuffer())}).promise;
+    const lib=await pdfjs(); const doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await pdfBlob.arrayBuffer())}).promise;
     const pages=Object.keys(mk.pages||{}).filter(k=>{const p=mk.pages[k];return (p.strokes||[]).length||(p.pins||[]).length;}).map(Number).sort((a,b)=>a-b);
     if(!pages.length) return null;
     const pn=pages[0]; const page=await doc.getPage(pn);
@@ -821,9 +943,10 @@ async function openViewer(opts){
   const mk=opts.markup; if(mk){ mk.pages=mk.pages||{}; }
   const pgData=()=>{ if(!mk) return {strokes:[],pins:[]}; return mk.pages[pageNo]=mk.pages[pageNo]||{strokes:[],pins:[]}; };
   const changed=()=>{ if(mk){ mk.updated=Date.now(); opts.onChange&&opts.onChange(); } };
-  const close=()=>{ el.remove(); document.body.style.overflow=''; if(doc) doc.destroy(); opts.onClose&&opts.onClose(); };
+  let rsz=null; const onResize=()=>{ clearTimeout(rsz); rsz=setTimeout(()=>{ if(document.body.contains(el)&&doc) render(); },250); };
+  const close=()=>{ window.removeEventListener('resize',onResize); el.remove(); document.body.style.overflow=''; if(doc) doc.destroy(); opts.onClose&&opts.onClose(); };
   $('[data-a=close]',el).onclick=close;
-  try{ const lib=await pdfjs(); doc=await lib.getDocument({data:new Uint8Array(await opts.blob.arrayBuffer())}).promise; }
+  try{ const lib=await pdfjs(); doc=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await opts.blob.arrayBuffer())}).promise; }
   catch(e){ scroll.innerHTML=`<div class="msg">Could not open this PDF.<br>${esc(e.message)}</div>`; return; }
   if(doc.numPages>1){ ['prev','pg','next'].forEach(a=>$(`[data-a=${a}]`,el).hidden=false); }
   let pageEl, base, ov, cssW, cssH;
@@ -863,7 +986,7 @@ async function openViewer(opts){
     $('[data-a=undo]',el).onclick=()=>{ const p=pgData(); const lastS=p._last; if(lastS==='pin'&&p.pins.length) p.pins.pop(); else if(p.strokes.length) p.strokes.pop(); else if(p.pins.length) p.pins.pop(); p._last=null; changed(); redraw(); };
   }
   await render();
-  window.addEventListener('resize',()=>{ if(document.body.contains(el)) render(); },{once:true});
+  window.addEventListener('resize',onResize); // tablet rotated or window resized
 }
 
 /* ---------- Routing ---------- */
@@ -872,8 +995,10 @@ async function route(){
   const h=decodeURIComponent(location.hash.slice(1)).split('/');
   $('#tabs').hidden=true; $('#back').hidden=true; $('#hbtn').textContent=''; $('#hbtn').onclick=null;
   try{
-    if(h[0]==='visit'&&h[1]){ let v=state.visit&&state.visit.id===h[1]?state.visit:await get('visits',h[1]); if(!v){location.hash='';return;} state.visit=v; state.tab=h[2]||'details'; await renderVisit(); }
-    else if(h[0]==='settings') renderSettings();
+    if(h[0]==='visit'&&h[1]){ const fresh=!(state.visit&&state.visit.id===h[1]); let v=fresh?await get('visits',h[1]):state.visit; if(!v){location.hash='';return;} state.visit=v; state.tab=h[2]||'details'; await renderVisit();
+      if(fresh) refreshIfChanged(v).then(nv=>{ if(nv&&state.visit===v&&!v.dirty){ state.visit=nv; if(location.hash.startsWith('#visit/'+nv.id)){ renderVisit(); toast('Updated with changes from another device'); } } }).catch(()=>{}); }
+    else if(h[0]==='settings') await renderSettings();
+    else if(h[0]==='help') renderHelp();
     else if(h[0]==='browse') await renderBrowse(h[1]||'root');
     else if(h[0]==='job'&&h[1]) await renderJob(h[1]);
     else if(h[0]==='new') await renderNew(h[1]);
@@ -883,61 +1008,79 @@ async function route(){
 window.addEventListener('hashchange',()=>{ route(); window.scrollTo(0,0); });
 let backTo='';
 $('#back').onclick=async()=>{ if(state.visit){ clearTimeout(saveTimer); await saveVisit(state.visit); } location.hash=backTo; };
-function header(title,back=true,{sub='',link=null,to=''}={}){ const t=$('#title'); t.innerHTML=esc(title)+(link?' &#8250;':'')+(sub?`<small>${esc(sub)}</small>`:''); t.className=link?'link':''; t.onclick=link?()=>{ backTo=link; $('#back').onclick(); }:null; $('#back').hidden=!back; backTo=to;
-  const hb=$('#hbtn'); hb.className=''; }
+function header(title,back=true,{sub='',link=null,to=''}={}){ const t=$('#title'); t.innerHTML=esc(title)+(link?' &#8250;':'')+(sub?`<small>${esc(sub)}</small>`:''); t.className=link?'link':''; t.onclick=link?()=>{ backTo=link; $('#back').onclick(); }:null; if(link) t.title='Go to the project';
+  $('#back').hidden=!back; $('#logo').hidden=back; backTo=to; const hb=$('#hbtn'); hb.className=''; hb.hidden=false; document.title=back?title+' - Inspections':'Civil Inspections Tools'; }
 
 /* ---------- Status ---------- */
 function statusPill(v,ph){
   if(v.status==='issued') return `<span class="pill ok">Report issued</span>`;
   if(v.status==='noreport') return `<span class="pill ok">No report</span>`;
-  if(v.jobId){ if(needsSync(v,ph)) return `<span class="pill warn">${v.status==='draft'?'Draft, not uploaded':'Waiting to upload'}</span>`; return `<span class="pill ok">${v.status==='draft'?'Draft, uploaded':'Uploaded'}</span>`; }
-  return v.exported?`<span class="pill ok">Report created</span>`:`<span class="pill">Draft</span>`;
+  if(v.jobId){ if(needsSync(v,ph)) return `<span class="pill warn">${v.status==='draft'?'Draft, waiting to upload':'Waiting to upload'}</span>`; return v.status==='draft'?`<span class="pill">Draft</span>`:`<span class="pill sel">Finished, no report yet</span>`; }
+  return v.exported?`<span class="pill ok">Report created</span>`:`<span class="pill">Draft, this device only</span>`;
 }
 const visitTitle=v=>v.project||'No project';
 const visitSub=v=>[ausDate(v.date),REPORTS[v.type].name,v.location,v.visitNo?vNo(v):'',v.svr?'SVR '+v.svr:''].filter(Boolean).join(' · ');
 
 /* ---------- Home ---------- */
+let installEvt=null, showAllDone=false;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; });
+const lastSyncText=()=>syncState.last?'Last synced '+new Date(syncState.last).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):'';
 async function renderHome(){
-  header('Inspections',false);
+  header('Civil Inspections Tools',false);
   $('#hbtn').textContent='Settings'; $('#hbtn').onclick=()=>location.hash='settings';
   const s=settings();
   const visits=(await all('visits')).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
+  const open=visits.filter(v=>v.status!=='issued'&&v.status!=='noreport'), done=visits.filter(v=>v.status==='issued'||v.status==='noreport');
   let h='';
-  if(!s.inspector) h+=`<div class="warn">Add your name in <a href="#settings">Settings</a> so it fills in on each report.</div>`;
-  if(canSignIn()&&!signedIn()) h+=`<div class="card"><h2>OneDrive</h2><p class="muted" style="margin-top:0">Sign in to use the project folders, plans and automatic upload.</p><button class="btn block" id="si">Sign in with Microsoft</button>${auth.error?`<p class="muted">${esc(auth.error)}</p>`:''}</div>`;
+  // Getting started: shown until each step is done
+  const steps=[{ok:!!s.inspector,t:'Add your name',d:'It goes on every report as Inspected By.',a:`<a class="btn sec small" href="#settings">Add</a>`}];
+  if(canSignIn()){
+    steps.push({ok:signedIn(),t:'Sign in with your Microsoft account',d:'So the app can open the project folders on OneDrive.',a:`<button class="btn small" id="si">Sign in</button>`});
+    steps.push({ok:!!s.jobsRootId,t:'Choose the projects folder',d:'The OneDrive folder that holds all the project folders. Ask the office if you are not sure which one.',a:signedIn()?`<a class="btn sec small" href="#browse/root">Choose</a>`:''});
+  }
+  if(steps.some(x=>!x.ok)){ const next=steps.findIndex(x=>!x.ok);
+    h+=`<div class="card"><h2>Getting started</h2><div class="steps">${steps.map((x,i)=>`<div class="step${x.ok?' done':''}"><span class="n">${x.ok?'&#10003;':i+1}</span><div class="t"><b>${x.t}</b>${x.ok?'':`<span>${x.d}</span>`}</div>${!x.ok&&i===next?x.a:''}</div>`).join('')}</div>
+      ${auth.error?`<p class="muted">${esc(auth.error)}</p>`:''}<p class="muted" style="margin:10px 0 0">New to the app? <a href="#help">See how it works</a>.</p></div>`; }
   if(!canSignIn()) h+=`<div class="info">OneDrive sign-in is not set up yet. Inspections are saved on this device.</div>`;
-  if(signedIn()&&!s.jobsRootId) h+=`<div class="warn">Choose the OneDrive folder that holds your project folders. <a href="#browse/root">Choose folder</a></div>`;
-  if(signedIn()){ const n=await pendingCount();
-    h+=`<div class="card"><h2>Upload <span class="r muted">${syncState.last?'Last synced '+new Date(syncState.last).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):''}</span></h2>
-      ${syncState.error?`<div class="warn">${esc(syncState.error)}</div>`:''}
-      <div class="btns"><span class="muted" style="flex:2;align-self:center">${n?`${n} inspection${n>1?'s':''} waiting to upload`:'Everything is uploaded'}${navigator.onLine?'':' (offline)'}</span><button class="btn sec small" id="syncNow"${syncState.busy?' disabled':''}>${syncState.busy?'Syncing...':'Sync now'}</button></div></div>`; }
-  h+=`<a class="btn block" href="#new">+ New inspection</a><div style="height:12px"></div>`;
-  h+=`<div class="card"><h2>Inspections on this device</h2>`;
-  if(!visits.length) h+=`<div class="empty">No inspections yet.</div>`;
-  else{ h+=`<div class="list">`; for(const v of visits){ const ph=await photosOf(v.id);
-      h+=`<div class="li" data-v="${v.id}"><div class="t"><b>${esc(visitTitle(v))}</b><span>${esc(visitSub(v))}</span></div>${statusPill(v,ph)}</div>`; }
-    h+=`</div>`; }
+  if(signedIn()&&auth.expired) h+=`<div class="card"><h2>Sign in again</h2><p class="muted" style="margin-top:0">Your Microsoft sign-in has timed out. Your work is safe on this device, but nothing will upload until you sign in again.</p><button class="btn block" id="reauth">Sign in again</button></div>`;
+  const pend=signedIn()?await pendingCount():0;
+  if(signedIn()&&(pend||syncState.error&&!auth.expired||syncState.busy)){
+    h+=`<div class="card"><h2>Upload <span class="r muted">${lastSyncText()}</span></h2>
+      ${syncState.error&&!auth.expired?`<div class="warn">${esc(syncState.error)}</div>`:''}
+      <div class="btns"><span class="muted" style="flex:2;align-self:center">${pend?`${pend} inspection${pend>1?'s':''} waiting to upload`:'Everything is uploaded'}${navigator.onLine?'':'. No connection: they will upload when signal returns'}</span><button class="btn sec small" id="syncNow"${syncState.busy||!navigator.onLine?' disabled':''}>${syncState.busy?'Uploading...':'Sync now'}</button></div></div>`; }
+  h+=`<a class="btn primary block" href="#new">+ New inspection</a><div style="height:12px"></div>`;
+  const row=async v=>`<div class="li" data-v="${v.id}"><div class="t"><b>${esc(visitTitle(v))}</b><span>${esc(visitSub(v))}</span></div>${statusPill(v,await photosOf(v.id))}</div>`;
+  h+=`<div class="card"><h2>In progress on this device${open.length?` (${open.length})`:''}</h2>`;
+  if(!open.length) h+=`<div class="empty">Nothing in progress. Tap New inspection to start one.</div>`;
+  else{ h+=`<div class="list">`; for(const v of open) h+=await row(v); h+=`</div>`; }
   h+=`</div>`;
   if(signedIn()&&s.jobsRootId){ const jobs=(await all('jobs')).sort((a,b)=>a.name.localeCompare(b.name));
     h+=`<div class="card"><h2>Projects <span class="r"><button class="btn sec small" id="refJobs">Refresh</button></span></h2>`;
-    h+=jobs.length?`<div class="list">${jobs.map(j=>`<div class="li" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${j.refreshed?`${(j.plans||[]).length} plans · ${(j.remoteVisits||[]).length} visits`:'Tap to open'}</span></div><span class="pill">Open</span></div>`).join('')}</div>`:`<div class="empty">No project folders found. Tap Refresh.</div>`;
-    h+=`<button class="btn sec block" id="addJob" style="margin-top:10px">+ Add project folder</button></div>`; }
-  h+=`<p class="muted" style="text-align:center">Civil Inspections Tools v${APP_VERSION}${signedIn()?' · '+esc(account.username||account.name||''):''}</p>`;
+    h+=jobs.length?`<div class="list">${jobs.map(j=>`<div class="li" data-j="${j.id}"><div class="t"><b>${esc(j.name)}</b><span>${j.refreshed?`${(j.plans||[]).length} plans · ${(j.remoteVisits||[]).length} site visits`:'Plans, approvals and site visits'}</span></div><span class="chev">&#8250;</span></div>`).join('')}</div>`:`<div class="empty">No project folders found in ${esc(s.jobsRootName||'the projects folder')}. Tap Refresh, or add one below.</div>`;
+    h+=`<button class="btn sec block" id="addJob" style="margin-top:10px">+ Add a new project</button></div>`; }
+  if(done.length){ const list=showAllDone?done:done.slice(0,5);
+    h+=`<div class="card"><h2>Completed on this device (${done.length})</h2><div class="list">`; for(const v of list) h+=await row(v);
+    h+=`</div>${done.length>list.length?`<button class="btn sec block small" id="moreDone" style="margin-top:10px">Show all ${done.length}</button>`:''}</div>`; }
+  if(installEvt&&!matchMedia('(display-mode: standalone)').matches) h+=`<button class="btn sec block" id="inst" style="margin-bottom:12px">Install the app on this device</button>`;
+  h+=`<p class="muted" style="text-align:center">${signedIn()&&!pend&&!syncState.error&&!auth.expired?`Everything is uploaded${lastSyncText()?' · '+lastSyncText():''}<br>`:''}Civil Inspections Tools v${APP_VERSION}${signedIn()?' · '+esc(account.username||account.name||''):''} · <a href="#help">Help</a></p>`;
   $('#main').innerHTML=h;
-  $('#si')&&($('#si').onclick=signIn);
+  $('#si')&&($('#si').onclick=signIn); $('#reauth')&&($('#reauth').onclick=signInAgain);
   $('#syncNow')&&($('#syncNow').onclick=()=>{ syncAll(); renderHome(); });
+  $('#moreDone')&&($('#moreDone').onclick=()=>{ showAllDone=true; renderHome(); });
+  $('#inst')&&($('#inst').onclick=async()=>{ const e=installEvt; installEvt=null; try{ await e.prompt(); }catch(_){} renderHome(); });
   $$('[data-v]').forEach(el=>el.onclick=()=>location.hash='visit/'+el.dataset.v);
   $$('[data-j]').forEach(el=>el.onclick=()=>location.hash='job/'+el.dataset.j);
   $('#refJobs')&&($('#refJobs').onclick=async e=>{ e.target.disabled=true; try{ await refreshJobList(); }catch(err){ toast(err.message); } renderHome(); });
   $('#addJob')&&($('#addJob').onclick=addJobSheet);
 }
 function addJobSheet(){
-  sheet(`<h3>Add project folder</h3><label>Project number</label><input id="jNo" placeholder="e.g. C2223336"><label>Project name</label><input id="jName" placeholder="e.g. Carrel Drive Subdivision">
-    <p class="muted">Creates the project folder with Approvals, Photos, Plans, Site Visits and the Site Visit Record.</p>
-    <div class="btns"><button class="btn sec" data-close>Cancel</button><button class="btn" id="jGo">Create</button></div>`,d=>{
+  sheet(`<h3>Add a new project</h3><label>Project number</label><input id="jNo" placeholder="e.g. C2223336" autocapitalize="characters"><label>Project name</label><input id="jName" placeholder="e.g. Carrel Drive Subdivision">
+    <p class="muted">Creates the project folder on OneDrive with Approvals, Photos, Plans, Site Visits and a blank Site Visit Record. Only needed once per project. Then put the drawing PDFs in its Plans folder.</p>
+    <div class="btns"><button class="btn sec" data-close>Cancel</button><button class="btn primary" id="jGo">Create</button></div>`,d=>{
     $('#jGo',d).onclick=async e=>{ const no=$('#jNo',d).value.trim(), nm=$('#jName',d).value.trim(); if(!no||!nm) return toast('Enter the project number and name');
+      if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(no)) return toast('Project number: letters and numbers only, no spaces');
       e.target.disabled=true; e.target.textContent='Creating...';
-      try{ const j=await createJob(no,nm); d.remove(); location.hash='job/'+j.id; }catch(err){ toast(err.message); e.target.disabled=false; e.target.textContent='Create'; } };
+      try{ const j=await createJob(no,nm); d.remove(); location.hash='job/'+j.id; }catch(err){ toast(err.status===409?'A folder with that name already exists':err.message); e.target.disabled=false; e.target.textContent='Create'; } };
   });
 }
 function sheet(html,init){ const d=document.createElement('div'); d.className='sheet'; d.innerHTML=`<div class="in">${html}</div>`; document.body.appendChild(d);
@@ -945,31 +1088,60 @@ function sheet(html,init){ const d=document.createElement('div'); d.className='s
 
 /* ---------- Settings ---------- */
 async function renderSettings(){
-  header('Settings',true,{to:''});
+  header('Settings',true,{to:''}); $('#hbtn').hidden=true;
   const s=settings(); const files=await all('files'); const fsz=files.reduce((a,f)=>a+(f.blob?.size||0),0);
-  $('#main').innerHTML=`<div class="card"><h2>You</h2><label>Your name (shown as Inspected By)</label><input id="sInsp" value="${esc(s.inspector||'')}" placeholder="e.g. Peter Sparksman"></div>
-  <div class="card"><h2>Microsoft account</h2>${!canSignIn()?`<p class="muted" style="margin:0">Sign-in is not set up yet. The app registration client ID goes in config.js.</p>`:signedIn()?`<p style="margin-top:0">Signed in as <b>${esc(account.username||account.name)}</b></p><button class="btn sec block" id="so">Sign out</button>`:`<button class="btn block" id="si">Sign in with Microsoft</button>`}</div>
-  ${signedIn()?`<div class="card"><h2>Projects folder</h2><p class="muted" style="margin-top:0">${s.jobsRootName?esc(s.jobsRootName):'Not chosen yet'}</p><a class="btn sec block" href="#browse/root">${s.jobsRootId?'Change folder':'Choose folder'}</a></div>`:''}
-  <div class="card"><h2>Storage on this device</h2><p class="muted" style="margin-top:0">${files.length} drawings saved for offline use (${fmtSize(fsz)}).</p>
-    <div class="btns"><button class="btn sec" id="clr"${files.length?'':' disabled'}>Remove saved drawings</button><button class="btn sec" id="persist">Keep data</button></div></div>
-  <div class="card"><h2>About</h2><p class="muted" style="margin:0">Civil Inspections Tools v${APP_VERSION}. Inspections, photos and markups are kept on this device until they upload to OneDrive.</p></div>`;
+  const clearable=[]; for(const v of await all('visits')){ if(v.jobId&&(v.status==='issued'||v.status==='noreport')&&!needsSync(v,await photosOf(v.id))) clearable.push(v); }
+  let used=''; try{ const e=await navigator.storage.estimate(); if(e&&e.usage) used=` The app is using ${fmtSize(e.usage)} on this device.`; }catch(e){}
+  $('#main').innerHTML=`<div class="card"><h2>You</h2><label for="sInsp">Your name (printed on reports as Inspected By)</label><input id="sInsp" value="${esc(s.inspector||'')}" placeholder="e.g. Peter Sparksman" autocomplete="name"></div>
+  <div class="card"><h2>Microsoft account</h2>${!canSignIn()?`<p class="muted" style="margin:0">Sign-in is not set up yet. The app registration client ID goes in config.js.</p>`:signedIn()?`<p style="margin-top:0">Signed in as <b>${esc(account.username||account.name)}</b></p>${auth.expired?'<button class="btn primary block" id="reauth" style="margin-bottom:10px">Sign in again</button>':''}<button class="btn sec block" id="so">Sign out</button>`:`<button class="btn primary block" id="si">Sign in with Microsoft</button>`}</div>
+  ${signedIn()?`<div class="card"><h2>Projects folder</h2><p class="muted" style="margin-top:0">${s.jobsRootName?'Using the OneDrive folder <b>'+esc(s.jobsRootName)+'</b>. Each project is a folder inside it.':'Not chosen yet'}</p><a class="btn sec block" href="#browse/root">${s.jobsRootId?'Change folder':'Choose folder'}</a></div>`:''}
+  <div class="card"><h2>Storage on this device</h2><p class="muted" style="margin-top:0">${files.length} drawing${files.length===1?'':'s'} saved for use without signal (${fmtSize(fsz)}).${used}</p>
+    <button class="btn sec block" id="clr"${files.length?'':' disabled'}>Remove saved drawings</button>
+    <p class="muted">${clearable.length?`${clearable.length} completed inspection${clearable.length>1?'s are':' is'} fully uploaded and can be removed from this device to free space. They stay on OneDrive and can be opened again from the project.`:'Completed inspections can be removed from this device once they are fully uploaded. There are none to remove at the moment.'}</p>
+    <button class="btn sec block" id="clrV"${clearable.length?'':' disabled'}>Remove completed inspections</button></div>
+  <div class="card"><h2>Help</h2><a class="btn sec block" href="#help">How the app works</a>
+    <p class="muted" style="margin-bottom:0">Civil Inspections Tools v${APP_VERSION}. Inspections, photos and markups are kept on this device and upload to the project folder on OneDrive whenever there is signal.</p></div>`;
   $('#sInsp').oninput=e=>{ s.inspector=e.target.value; saveSettings(s); };
-  $('#si')&&($('#si').onclick=signIn); $('#so')&&($('#so').onclick=signOut);
-  $('#clr').onclick=async()=>{ if(!confirm('Remove all drawings saved for offline use? They can be downloaded again.')) return; for(const f of files) await del('files',f.id); renderSettings(); };
-  $('#persist').onclick=async()=>{ const ok=navigator.storage&&navigator.storage.persist?await navigator.storage.persist():false; toast(ok?'Data will be kept':'Browser did not confirm. Data is still saved.'); };
+  $('#si')&&($('#si').onclick=signIn); $('#reauth')&&($('#reauth').onclick=signInAgain);
+  $('#so')&&($('#so').onclick=async()=>{ const n=await pendingCount(); if(!confirm(n?`${n} inspection${n>1?'s have':' has'} not finished uploading. They stay on this device, but will not upload until you sign in again. Sign out?`:'Sign out of your Microsoft account on this device?')) return; signOut(); });
+  $('#clr').onclick=async()=>{ if(!confirm('Remove all drawings saved on this device? They can be downloaded again when you have signal.')) return; for(const f of files) await del('files',f.id); renderSettings(); };
+  $('#clrV').onclick=async()=>{ if(!confirm(`Remove ${clearable.length} completed inspection${clearable.length>1?'s':''} and their photos from this device? They stay on OneDrive.`)) return;
+    for(const v of clearable){ for(const p of await photosOf(v.id)) await del('photos',p.id); await del('visits',v.id); } toast('Removed from this device'); renderSettings(); };
+}
+
+/* ---------- Help ---------- */
+function renderHelp(){
+  header('How the app works',true,{to:''}); $('#hbtn').hidden=true;
+  $('#main').innerHTML=`<div class="card help"><h2>A site visit, start to finish</h2>
+    <ol><li><b>Before you leave (or while you have signal):</b> open the project, tap <b>New inspection</b> and choose the type. On the <b>Plans</b> tab add the drawings you will need. They are saved on the device so they open without signal.</li>
+    <li><b>Details:</b> where you are inspecting and who asked for it. The contractor and contact details fill in from the project.</li>
+    <li><b>Checklist:</b> for each item tap &#10003; (OK), &#10007; (not OK) or N/A. Tap the options shown as buttons, such as the pavement level or pipe size. Anything crossed asks for a note saying what is wrong.</li>
+    <li><b>Photos:</b> take as many as you like. Every photo is saved to the project Photos folder. You choose the few that go in the report later.</li>
+    <li><b>Plans:</b> open a drawing, tap Highlight and drag over the area inspected, or drop numbered pins.</li>
+    <li><b>Report tab:</b> write the comments (or tap Insert standard wording), then tap <b>Finish visit</b>. That logs the visit in the Site Visit Record. Not finished? Tap <b>Save draft</b> and come back to it from the project.</li>
+    <li><b>Issue the report</b> (on site or back at the office, on any device): open the visit from the project, pick the photos for the appendix and tap <b>Issue report</b>. The app gives it the next S.V.R. number and saves the Word and PDF report in the visit folder. If no report is needed, tap <b>No report needed</b>.</li></ol></div>
+  <div class="card help"><h2>No signal on site</h2><p>Keep working. Everything is saved on the device as you go and uploads by itself when signal returns. Two things need signal: downloading a drawing you have not saved yet, and issuing a report.</p></div>
+  <div class="card help"><h2>What the symbols mean</h2>
+    <p><span class="dotx on"></span> <b>Green dot</b> (top right): signed in and connected to OneDrive.<br><span class="dotx busy"></span> <b>Amber dot:</b> uploading now.<br><span class="dotx err"></span> <b>Red dot:</b> something needs attention. Open the home screen to see what.<br><span class="dotx"></span> <b>Grey dot:</b> not signed in.</p>
+    <p style="line-height:2"><span class="pill">Draft</span> still being filled in.<br><span class="pill warn">Waiting to upload</span> saved here, not yet on OneDrive.<br><span class="pill sel">Finished, no report yet</span> logged in the Site Visit Record.<br><span class="pill ok">Report issued</span> done.</p>
+    <p>On a photo: &#9729; uploaded, &#8987; waiting to upload, &#9733; chosen for the report.</p></div>
+  <div class="card help"><h2>Where the files go</h2><p>Each project is a folder on OneDrive:</p>
+    <ul><li><b>Site Visit Record</b> (Word): one line per visit, with the S.V.R. number once a report is issued.</li><li><b>Site Visits:</b> a folder per visit holding the Word and PDF report and any marked-up plan.</li><li><b>Photos:</b> a folder per visit with every photo taken.</li><li><b>Plans:</b> the current drawing PDFs. Move old revisions into Plans\\Superseded.</li><li><b>Approvals:</b> the decision notice and approved plans, to look up on site.</li></ul></div>
+  <div class="card help"><h2>Good to know</h2>
+    <ul><li>Visit numbers (V001) count every visit. S.V.R. numbers count issued reports only.</li><li>One person works on a visit at a time. If two devices change the same visit, the last one to upload wins.</li><li>Close the Site Visit Record in Word before finishing or issuing, or the app cannot update it.</li><li>About once a day the app asks you to sign in again. Your work is not affected.</li><li>When an update is ready the app shows a Reload button.</li><li>The report is a normal Word file. Open it from the visit folder if it needs a final touch before sending.</li></ul></div>`;
 }
 
 /* ---------- Folder browser ---------- */
 async function renderBrowse(id){
-  header('Choose projects folder',true,{to:'settings'});
+  header('Choose projects folder',true,{to:'settings'}); $('#hbtn').hidden=true;
   $('#main').innerHTML=`<div class="card empty">Loading...</div>`;
   const it=id==='root'?await rootItem():await itemById(id);
   const kids=(await children(it.id)).filter(k=>k.folder).sort((a,b)=>a.name.localeCompare(b.name));
   const parent=it.parentReference?.id;
-  $('#main').innerHTML=`<div class="card"><h2>${esc(id==='root'?'OneDrive':it.name)}</h2>
+  $('#main').innerHTML=`<div class="info">Open the folder that holds the project folders (one folder per project), then tap the button at the bottom.</div><div class="card"><h2>${esc(id==='root'?'OneDrive':it.name)}</h2>
     ${id!=='root'?`<button class="btn sec small" id="up">&#8593; Up</button>`:''}
-    <div class="list" style="margin-top:10px">${kids.map(k=>`<div class="li" data-f="${k.id}"><div class="t"><b>&#128193; ${esc(k.name)}</b></div><span class="muted">&#8250;</span></div>`).join('')||'<div class="empty">No folders</div>'}</div></div>
-    ${id!=='root'?`<button class="btn block" id="use">Use "${esc(it.name)}" for projects</button>`:''}`;
+    <div class="list" style="margin-top:10px">${kids.map(k=>`<div class="li" data-f="${k.id}"><div class="t"><b>&#128193; ${esc(k.name)}</b></div><span class="chev">&#8250;</span></div>`).join('')||'<div class="empty">No folders in here</div>'}</div></div>
+    ${id!=='root'?`<button class="btn block" id="use">Use "${esc(it.name)}" as the projects folder</button>`:''}`;
   $$('[data-f]').forEach(el=>el.onclick=()=>location.hash='browse/'+el.dataset.f);
   $('#up')&&($('#up').onclick=()=>location.hash='browse/'+(parent||'root'));
   $('#use')&&($('#use').onclick=async()=>{ const s=settings(); s.jobsRootId=it.id; s.jobsRootName=it.name; saveSettings(s); for(const j of await all('jobs')) await del('jobs',j.id); await refreshJobList(); location.hash=''; });
@@ -978,7 +1150,7 @@ async function renderBrowse(id){
 /* ---------- Job page ---------- */
 async function renderJob(id){
   let job=await get('jobs',id); if(!job){ location.hash=''; return; }
-  header(job.name,true,{to:''});
+  header(job.name,true,{to:''}); $('#hbtn').hidden=true;
   const draw=async()=>{
     const local=await all('visits'); const localByFolder=new Map(local.filter(v=>v.remote?.folderId).map(v=>[v.remote.folderId,v]));
     const plans=latestPlans(job.plans||[]); const cached=new Set((await all('files')).map(f=>f.id));
@@ -991,20 +1163,22 @@ async function renderJob(id){
       if(mine.length){ h+=`<div class="card"><h2>In progress on this device (${mine.length})</h2><div class="list">`; for(const v of mine){ const ph=await photosOf(v.id);
           h+=`<div class="li" data-lv="${v.id}"><div class="t"><b>${esc(REPORTS[v.type].name)}${v.location?' · '+esc(v.location):''}</b><span>${esc([ausDate(v.date),v.visitNo?vNo(v):'Not uploaded yet'].join(' · '))}</span></div>${statusPill(v,ph)}</div>`; }
         h+=`</div></div>`; }
-      const st=job.settings||{};
-      const f=(k,l,ph='')=>`<label>${l}</label><input data-s="${k}" value="${esc(st[k]||'')}" placeholder="${esc(ph)}">`;
-      h+=`<div class="card"><h2>Project details <span class="r muted">filled into each new inspection</span></h2>
-        ${f('contractor','Contractor')}${f('contact','Contact')}<div class="row2"><div>${f('organisation','Organisation (report)')}</div><div>${f('attention','Attention')}</div></div>
-        ${f('copiesTo','Copies to')}<div class="row2"><div>${f('engineer','Engineer')}</div><div>${f('authority','Authority','Council')}</div></div>
-        <button class="btn sec block" id="saveSet" style="margin-top:12px">Save project details</button></div>`;
       const rv=(job.remoteVisits||[]).slice().sort((a,b)=>b.name.localeCompare(a.name));
       h+=`<div class="card"><h2>Site visits on OneDrive (${rv.length})</h2>${rv.length?`<div class="list">${rv.map(r=>{ const lv=localByFolder.get(r.id);
-          return `<div class="li" data-rv="${r.id}"><div class="t"><b>${esc(r.name)}</b><span>${lv?'On this device':'Tap to open from OneDrive'}</span></div>${lv?statusPill(lv,[]):'<span class="pill">Open</span>'}</div>`; }).join('')}</div>`:'<div class="empty">No site visits yet.</div>'}</div>`;
+          return `<div class="li" data-rv="${r.id}"><div class="t"><b>${esc(r.name)}</b><span>${lv?'Also on this device':'Tap to open'}</span></div>${lv?statusPill(lv,[]):'<span class="chev">&#8250;</span>'}</div>`; }).join('')}</div>`:'<div class="empty">No site visits yet.</div>'}</div>`;
       const groups={}; plans.forEach(p=>(groups[p.disc]=groups[p.disc]||[]).push(p));
       h+=`<div class="card"><h2>Plans (${plans.length}) <span class="r"><button class="btn sec small" id="dlAll">Save all offline</button></span></h2>
-        ${plans.some(p=>p.older.length)?`<div class="warn">Some sheets have more than one revision in Plans. Only the latest is shown. Move old revisions to Plans\\Superseded.</div>`:''}
-        ${Object.entries(groups).map(([d,ps])=>`<div class="disc"><h4>${esc(d)}</h4>${ps.map(p=>`<div class="plan" data-plan="${p.id}"><div class="t"><b>${esc(p.sheet)}</b> Rev ${esc(p.rev||'-')}<span>${esc(p.name)} · ${fmtSize(p.size)}${p.older.length?' · older revision also in Plans':''}</span></div>${cached.has(p.id)?'<span class="pill ok">Offline</span>':''}</div>`).join('')}</div>`).join('')||'<div class="empty">No PDFs in the Plans folder.</div>'}</div>`;
-      h+=`<div class="card"><h2>Approvals (${(job.approvals||[]).length})</h2>${(job.approvals||[]).map(p=>`<div class="plan" data-appr="${p.id}"><div class="t"><b>${esc(p.name.replace(/\.pdf$/i,''))}</b><span>${fmtSize(p.size)}</span></div>${cached.has(p.id)?'<span class="pill ok">Offline</span>':'<span class="pill">View</span>'}</div>`).join('')||'<div class="empty">No PDFs in the Approvals folder.</div>'}</div>`;
+        ${plans.length?'<p class="muted" style="margin:0 0 8px">Tap a drawing to view it. Save all offline before heading to a site with poor signal.</p>':''}
+        ${plans.some(p=>p.older.length)?`<div class="warn">Some sheets have more than one revision in the Plans folder. Only the latest is shown here. Move old revisions to Plans\\Superseded.</div>`:''}
+        ${Object.entries(groups).map(([d,ps])=>`<div class="disc"><h4>${esc(d)}</h4>${ps.map(p=>`<div class="plan" data-plan="${p.id}"><div class="t"><b>${esc(p.sheet)}</b> Rev ${esc(p.rev||'-')}<span>${esc(p.name)} · ${fmtSize(p.size)}${p.older.length?' · older revision also in Plans':''}</span></div>${cached.has(p.id)?'<span class="pill ok">Offline</span>':''}</div>`).join('')}</div>`).join('')||'<div class="empty">No drawings yet. Put the drawing PDFs in the Plans folder of this project on OneDrive, then tap Refresh.</div>'}</div>`;
+      h+=`<div class="card"><h2>Approvals (${(job.approvals||[]).length})</h2>${(job.approvals||[]).map(p=>`<div class="plan" data-appr="${p.id}"><div class="t"><b>${esc(p.name.replace(/\.pdf$/i,''))}</b><span>${fmtSize(p.size)}</span></div>${cached.has(p.id)?'<span class="pill ok">Offline</span>':'<span class="pill">View</span>'}</div>`).join('')||'<div class="empty">Nothing yet. Put the decision notice and approved plans (PDF) in the Approvals folder.</div>'}</div>`;
+      const st=job.settings||{}; const stEmpty=!st.contractor&&!st.organisation;
+      const f=(k,l,ph='')=>`<label>${l}</label><input data-s="${k}" value="${esc(st[k]||'')}" placeholder="${esc(ph)}">`;
+      h+=`<details class="card fold"${stEmpty?' open':''}><summary><h2>Project details <span class="r muted">${stEmpty?'fill in once':esc(st.contractor||st.organisation)}</span></h2></summary>
+        <p class="muted">Filled in once per project. These go into every new inspection and the Site Visit Record, so nobody types them again.</p>
+        ${f('contractor','Contractor','e.g. ABC Civil Pty Ltd')}${f('contact','Contractor contact','Name and phone')}<div class="row2"><div>${f('organisation','Report addressed to (organisation)')}</div><div>${f('attention','Attention')}</div></div>
+        ${f('copiesTo','Copies to')}<div class="row2"><div>${f('engineer','Engineer')}</div><div>${f('authority','Authority','Council')}</div></div>
+        <button class="btn sec block" id="saveSet" style="margin-top:12px">Save project details</button></details>`;
       h+=`<button class="btn sec block" id="refJob">Refresh from OneDrive</button>`;
     }
     $('#main').innerHTML=h;
@@ -1015,6 +1189,7 @@ async function renderJob(id){
     $$('[data-rv]').forEach(el=>el.onclick=async()=>{ const lv=localByFolder.get(el.dataset.rv); if(lv) return location.hash='visit/'+lv.id;
       el.querySelector('span').textContent='Opening...'; try{ const v=await openRemoteVisit(job,job.remoteVisits.find(r=>r.id===el.dataset.rv)); location.hash='visit/'+v.id; }catch(err){ toast(err.message); draw(); } });
     $$('[data-plan]').forEach(el=>el.onclick=()=>viewFile(plans.find(p=>p.id===el.dataset.plan),null,draw));
+    const dl=$('#dlAll'); if(dl&&(!plans.length||plans.every(p=>cached.has(p.id)))){ dl.disabled=true; if(plans.length) dl.textContent='All saved offline'; }
     $$('[data-appr]').forEach(el=>el.onclick=()=>viewFile(job.approvals.find(p=>p.id===el.dataset.appr),null,draw));
     $('#dlAll')&&($('#dlAll').onclick=async e=>{ e.target.disabled=true; let n=0; for(const p of plans){ if(cached.has(p.id)) continue; e.target.textContent=`Saving ${++n}...`; try{ await cacheFile(p); }catch(err){ toast(err.message); break; } } draw(); });
     $('#refJob')&&($('#refJob').onclick=async e=>{ e.target.disabled=true; e.target.textContent='Refreshing...'; try{ job=await loadJob(job); }catch(err){ toast(err.message); } draw(); });
@@ -1022,10 +1197,12 @@ async function renderJob(id){
   await draw();
   if(!job.refreshed||Date.now()-job.refreshed>60000){ if(signedIn()&&navigator.onLine){ try{ job=await loadJob(job); }catch(e){ toast(e.message); } await draw(); } }
 }
-async function cacheFile(p){ const f=await get('files',p.id); if(f) return f; const blob=await download(p.id); const rec={id:p.id,name:p.name,blob,cached:Date.now()}; await put('files',rec); return rec; }
+async function cacheFile(p,force){ const f=await get('files',p.id); if(f&&!force) return f; const blob=await download(p.id); const rec={id:p.id,name:p.name,blob,cached:Date.now()}; await put('files',rec); return rec; }
 async function viewFile(p,markup,after,onChange){
   let f=await get('files',p.id);
-  if(!f){ if(!signedIn()||!navigator.onLine) return toast('This drawing is not saved on this device');
+  // the PDF was replaced on OneDrive under the same name: fetch the new one when there is signal
+  if(f&&p.size&&f.blob&&f.blob.size!==p.size&&signedIn()&&navigator.onLine){ try{ toast('Updating drawing...',1500); f=await cacheFile(p,true); }catch(e){} }
+  if(!f){ if(!signedIn()||!navigator.onLine) return toast('This drawing is not saved on this device. It needs signal to download.');
     if(p.size>8e6&&!confirm(`${p.name} is ${fmtSize(p.size)}. Download it?`)) return;
     toast('Downloading...',1500); try{ f=await cacheFile(p); }catch(e){ return toast(e.message); } }
   openViewer({title:p.name.replace(/\.pdf$/i,''),blob:f.blob,markup,onChange,onClose:after});
@@ -1033,13 +1210,14 @@ async function viewFile(p,markup,after,onChange){
 
 /* ---------- New inspection ---------- */
 async function renderNew(jobId){
-  header('New inspection',true,{to:jobId?'job/'+jobId:''});
+  header('New inspection',true,{to:jobId?'job/'+jobId:''}); $('#hbtn').hidden=true;
   const jobs=signedIn()?(await all('jobs')).sort((a,b)=>a.name.localeCompare(b.name)):[];
   let sel=jobId||(jobs.length?'':'local'), type='';
   const draw=()=>{
     $('#main').innerHTML=`<div class="card"><h2>Project</h2>
-      <select id="nJob"><option value="">Choose a project</option>${jobs.map(j=>`<option value="${j.id}"${sel===j.id?' selected':''}>${esc(j.name)}</option>`).join('')}<option value="local"${sel==='local'?' selected':''}>Not linked to a project (this device only)</option></select>
-      ${signedIn()&&!jobs.length?`<p class="muted">No project folders loaded. Open Home and tap Refresh under Projects.</p>`:''}</div>
+      <select id="nJob"><option value="">Choose a project</option>${jobs.map(j=>`<option value="${j.id}"${sel===j.id?' selected':''}>${esc(j.name)}</option>`).join('')}<option value="local"${sel==='local'?' selected':''}>No project folder (stays on this device)</option></select>
+      ${signedIn()&&!jobs.length?`<p class="muted">No project folders loaded. Open Home and tap Refresh under Projects.</p>`:''}
+      ${sel==='local'&&canSignIn()?`<p class="muted" style="margin-bottom:0">Without a project folder the inspection does not upload and gets no visit number. Use this only if the project is not set up yet. You can link it to a project later on the Details tab.</p>`:''}</div>
       <div class="card"><h2>Inspection type</h2><div class="types">${TYPE_ORDER.map(k=>`<button data-t="${k}" class="${type===k?'on':''}"><b>${REPORTS[k].name}</b><span>${REPORTS[k].long}</span></button>`).join('')}</div></div>
       <button class="btn block" id="go"${sel&&type?'':' disabled'}>Start inspection</button>`;
     $('#nJob').onchange=e=>{ sel=e.target.value; draw(); };
@@ -1093,12 +1271,13 @@ async function saveAndClose(v){ clearTimeout(saveTimer); v.updated=Date.now(); i
 
 async function renderDetails(v){
   const projects=(await all('projects')).sort((a,b)=>b.used-a.used);
+  const jobsL=v.jobId?[]:(await all('jobs')).sort((a,b)=>a.name.localeCompare(b.name));
   const f=(k,l,ph='',type='text',extra='')=>`<label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" type="${type}" value="${esc(v[k])}" placeholder="${esc(ph)}"${extra}>`;
   const def=REPORTS[v.type];
-  $('#main').innerHTML=`${locked(v)?`<div class="info">The report has been issued. Changes here will not change the issued report.</div>`:''}
+  $('#main').innerHTML=`${locked(v)?`<div class="info">The report has been issued. Changes made here only reach the report if you re-issue it from the Report tab.</div>`:''}
   <div class="card"><h2>${esc(def.name)}</h2>
     ${v.jobId?`<label>Project</label><input value="${esc(v.project)}" disabled>`:`${f('project','Project','e.g. C2223336 - Carrel Drive','text',' list="projList" autocomplete="off"')}<datalist id="projList">${projects.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>`}
-    <div class="row2"><div>${f('date','Date','','date')}</div><div>${v.jobId?`<label>S.V.R. No</label><input value="${esc(v.svr||'Given when issued')}" disabled>`:f('svr','S.V.R. No','e.g. 003')}</div></div>
+    <div class="row2"><div>${f('date','Date','','date')}</div><div>${v.jobId?`<label>S.V.R. No</label><input value="${esc(v.svr||'On issue')}" disabled>`:f('svr','S.V.R. No','e.g. 003')}</div></div>
     ${f('requestedBy','Requested by','e.g. contractor, council')}
     ${f('organisation','Organisation')}${f('attention','Attention')}${f('inspector','Inspected by')}
   </div>
@@ -1109,7 +1288,13 @@ async function renderDetails(v){
       <select id="f_attendance" data-k="attendance"><option value="">Not stated</option><option value="attended">Attended</option><option value="notified">Notified, could not attend</option><option value="notreq">Not required</option></select></div></div>
     <div id="offWrap">${f('officer','Officer name','e.g. J. Smith')}</div>
   </div>
-  <div class="card"><h2>Copies to (report footer)</h2>${f('copies_to','Copies to')}${f('engineer','Engineer')}${f('contractor','Contractor')}</div>`;
+  <div class="card"><h2>Copies to (report footer)</h2>${f('copies_to','Copies to')}${f('engineer','Engineer')}${f('contractor','Contractor')}</div>
+  ${!v.jobId&&signedIn()&&jobsL.length?`<div class="card"><h2>Link to a project folder</h2><p class="muted" style="margin-top:0">This inspection is only on this device. Link it to a project so it uploads, gets a visit number and can have a report issued.</p>
+    <select id="linkJob"><option value="">Choose a project</option>${jobsL.map(j=>`<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select><button class="btn sec block" id="linkGo" style="margin-top:10px">Link to this project</button></div>`:''}`;
+  $('#linkGo')&&($('#linkGo').onclick=async()=>{ const job=await get('jobs',$('#linkJob').value); if(!job) return toast('Choose a project');
+    const st=job.settings||{}; Object.assign(v,{jobId:job.id,jobNo:job.no,project:`${job.no} - ${job.title}`,svr:'',dirty:true,updated:Date.now()});
+    for(const [k,sk] of [['organisation','organisation'],['attention','attention'],['copies_to','copiesTo'],['engineer','engineer'],['contractor','contractor']]) if(!v[k]&&st[sk]) v[k]=st[sk];
+    await put('visits',v); toast('Linked. It will upload shortly.'); scheduleSync(1500); renderVisit(); });
   $('#f_attendance').value=v.attendance||'';
   const offW=()=>{$('#offWrap').hidden=v.attendance!=='attended'}; offW();
   $$('[data-k]').forEach(el=>{
@@ -1177,8 +1362,9 @@ async function processImage(file){
 async function addFiles(files){
   const v=state.visit; if(!files||!files.length) return; toast(files.length>1?`Adding ${files.length} photos...`:'Adding photo...',1200);
   const ph=await photosOf(v.id); let seq=ph.reduce((a,p)=>Math.max(a,p.seq||0),0);
-  for(const f of files){ try{ const p=await processImage(f);
-    await put('photos',{id:uid(),visitId:v.id,seq:++seq,time:f.lastModified&&Math.abs(Date.now()-f.lastModified)>5000?f.lastModified:Date.now(),...p,caption:'',item:null,report:false}); }catch(e){ toast('Could not read one photo'); } }
+  for(const f of files){ let p; try{ p=await processImage(f); }catch(e){ toast('Could not read one photo'); continue; }
+    try{ await put('photos',{id:uid(),visitId:v.id,seq:++seq,time:f.lastModified&&Math.abs(Date.now()-f.lastModified)>5000?f.lastModified:Date.now(),...p,caption:'',item:null,report:false}); }
+    catch(e){ console.error(e); alert('The photo could not be saved. This device may be out of storage. Open Settings and remove saved drawings or completed inspections, then try again.'); break; } }
   if(v.jobId){ v.dirty=true; v.updated=Date.now(); await saveVisit(v); scheduleSync(4000); }
   renderVisit();
 }
@@ -1188,9 +1374,9 @@ async function thumbFor(p){ if(p.thumb) return p.thumb; if(!p.remoteId||!signedI
 function renderPhotos(v,ph){
   const nRep=ph.filter(p=>p.report).length;
   let h=`<div class="card"><div class="btns"><button class="btn" id="cam">&#128247; Take photo</button><button class="btn sec" id="gal">Add from gallery</button></div>
-  <p class="muted" style="margin:10px 0 0">Take as many as you like. All photos are kept${v.jobId?' and uploaded to the project Photos folder':''}. Tap a photo and mark it <b>&#9733; In report</b> to put it in the report appendix.</p></div>`;
+  <p class="muted" style="margin:10px 0 0">Take as many as you like. All photos are kept${v.jobId?' and uploaded to the project Photos folder':''}. Tap a photo to add a caption or mark it <b>&#9733; In report</b>. You can also pick the report photos later on the Report tab.</p></div>`;
   if(!ph.length) h+=`<div class="card empty">No photos yet.</div>`;
-  else h+=`<div class="card"><h2>${ph.length} photos · ${nRep} in report</h2><div class="grid">${ph.map(p=>`<div class="ph" data-id="${p.id}"><img data-img="${p.id}" alt="" loading="lazy"><span class="s${p.report?' on':''}">${p.report?'&#9733;':'&#9734;'}</span>${p.item?`<span class="tag">Item ${p.item}</span>`:''}${v.jobId?`<span class="up">${p.remoteId?'&#9729;':'&#8987;'}</span>`:''}</div>`).join('')}</div></div>`;
+  else h+=`<div class="card"><h2>${ph.length} photo${ph.length===1?'':'s'} · ${nRep} in report</h2>${v.jobId?'<p class="muted" style="margin:0 0 8px">&#9729; uploaded &nbsp; &#8987; waiting to upload</p>':''}<div class="grid">${ph.map(p=>`<div class="ph" data-id="${p.id}"><img data-img="${p.id}" alt="" loading="lazy"><span class="s${p.report?' on':''}">${p.report?'&#9733;':'&#9734;'}</span>${p.item?`<span class="tag">Item ${p.item}</span>`:''}${v.jobId?`<span class="up">${p.remoteId?'&#9729;':'&#8987;'}</span>`:''}</div>`).join('')}</div></div>`;
   $('#main').innerHTML=h;
   $('#cam').onclick=()=>$('#camIn').click(); $('#gal').onclick=()=>$('#galIn').click();
   $$('.ph').forEach(el=>el.onclick=()=>photoSheet(ph.find(p=>p.id===el.dataset.id)));
@@ -1202,6 +1388,7 @@ async function photoSheet(p){
     <label>Caption</label><input id="pCap" value="${esc(p.caption||'')}" placeholder="e.g. Proof roll at CH120, no deflection">
     ${items.length?`<label>Check item</label><select id="pItem"><option value="">None</option>${items.map((s,i)=>`<option value="${i+1}"${p.item==i+1?' selected':''}>${i+1}. ${esc(plainItem(s.t).slice(0,60))}</option>`).join('')}</select>`:''}
     <p class="muted">${new Date(p.time).toLocaleString('en-AU')}${p.remoteName?' · '+esc(p.remoteName):''}</p>
+    ${p.remoteId?'<p class="muted">Uploaded photos stay in the project Photos folder. To leave one out of the report, do not mark it In report.</p>':''}
     <div class="btns">${p.remoteId?'':'<button class="btn danger" id="pDel">Delete</button>'}<button class="btn" id="pDone">Done</button></div>`);
   const src=p.blob||p.thumb; if(src) $('#pImg',d).src=blobURL(p.id+(p.blob?'':'t'),src);
   if(!p.blob&&p.remoteId&&signedIn()) download(p.remoteId).then(b=>{ $('#pImg',d).src=URL.createObjectURL(b); }).catch(()=>{});
@@ -1219,20 +1406,26 @@ async function renderPlans(v){
   const job=await get('jobs',v.jobId);
   const cached=new Set((await all('files')).map(f=>f.id));
   v.plans=v.plans||[]; v.markups=v.markups||{};
+  const latest=latestPlans(job?.plans||[]); const curOf=p=>(job?.plans||[]).find(x=>x.id===p.id);
+  const newer=p=>{ const d=parseDrawing(p.name); const L=latest.find(x=>x.sheet===d.sheet); return L&&L.id!==p.id&&L.revRank>d.revRank?L:null; };
   let h=`<div class="card"><h2>Plans for this visit</h2>`;
-  h+=v.plans.length?v.plans.map(p=>{ const d=parseDrawing(p.name); const mk=v.markups[p.id]; const has=mkHasContent(mk);
-    return `<div class="plan"><div class="t" data-open="${p.id}"><b>${esc(d.sheet)}</b> Rev ${esc(d.rev||'-')}<span>${esc(p.name)}${cached.has(p.id)?'':' · not saved on this device'}</span></div>
+  h+=v.plans.length?v.plans.map(p=>{ const d=parseDrawing(p.name); const mk=v.markups[p.id]; const has=mkHasContent(mk); const nw=locked(v)?null:newer(p);
+    return `${nw?`<div class="warn" style="margin:8px 0 0">${esc(d.sheet)} has a newer revision in the Plans folder: Rev ${esc(nw.rev||'-')}. ${has?'Your markup is on Rev '+esc(d.rev||'-')+'. Add the new revision with Add plans.':`<a href="#" data-swap="${p.id}">Use Rev ${esc(nw.rev||'-')}</a>`}</div>`:''}
+      <div class="plan"><div class="t" data-open="${p.id}"><b>${esc(d.sheet)}</b> Rev ${esc(d.rev||'-')}<span>${esc(p.name)}${cached.has(p.id)?'':' · not saved on this device'}</span></div>
       ${has?`<label style="margin:0;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text)"><input type="checkbox" data-inrep="${p.id}"${mk.inReport?' checked':''}> In report</label>`:''}
       <span class="pill${has?' ok':''}" data-open="${p.id}">${has?'Marked up':'Open'}</span></div>`; }).join(''):'<p class="muted" style="margin:0">Add the drawings you need on site. They are saved on this device so they open without signal.</p>';
   h+=`<button class="btn block" id="addPlans" style="margin-top:12px">+ Add plans</button></div>`;
-  h+=`<div class="card"><h2>How to mark up</h2><p class="muted" style="margin:0">Open a plan, tap <b>Highlight</b> and drag over the area inspected. Tap <b>Pin</b> to drop numbered pins. <b>Move</b> lets you scroll and zoom. Tick <b>In report</b> to add the marked-up plan to the report.</p></div>`;
+  h+=`<div class="card"><h2>How to mark up</h2><p class="muted" style="margin:0">Open a plan, tap <b>Highlight</b> and drag over the area inspected. Tap <b>Pin</b> to drop numbered pins. <b>Move</b> lets you scroll around, and <b>+</b> and <b>&minus;</b> zoom. Tick <b>In report</b> to add the marked-up plan to the report.</p></div>`;
   if(job&&(job.approvals||[]).length) h+=`<div class="card"><h2>Approvals</h2>${job.approvals.map(p=>`<div class="plan" data-appr="${p.id}"><div class="t"><b>${esc(p.name.replace(/\.pdf$/i,''))}</b><span>${fmtSize(p.size)}</span></div>${cached.has(p.id)?'<span class="pill ok">Offline</span>':'<span class="pill">View</span>'}</div>`).join('')}</div>`;
   $('#main').innerHTML=h;
   $$('[data-open]').forEach(el=>el.onclick=()=>{ const p=v.plans.find(x=>x.id===el.dataset.open); v.markups[p.id]=v.markups[p.id]||{pages:{},inReport:false};
-    viewFile(p,v.markups[p.id],()=>renderPlans(v),()=>{ const mk=v.markups[p.id]; if(mkHasContent(mk)&&mk.inReport===false&&!mk.touched){ mk.inReport=true; mk.touched=true; } saveSoon(v); }); });
+    viewFile({...p,...(curOf(p)||{})},v.markups[p.id],()=>renderPlans(v),()=>{ const mk=v.markups[p.id]; if(mkHasContent(mk)&&mk.inReport===false&&!mk.touched){ mk.inReport=true; mk.touched=true; } saveSoon(v); }); });
   $$('[data-inrep]').forEach(el=>{ el.onclick=e=>e.stopPropagation(); el.onchange=()=>{ v.markups[el.dataset.inrep].inReport=el.checked; v.markups[el.dataset.inrep].touched=true; saveSoon(v); }; });
   $$('[data-appr]').forEach(el=>el.onclick=()=>viewFile(job.approvals.find(p=>p.id===el.dataset.appr),null,()=>renderPlans(v)));
   $('#addPlans').onclick=()=>addPlansSheet(v,job);
+  $$('[data-swap]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); const i=v.plans.findIndex(p=>p.id===a.dataset.swap); const nw=newer(v.plans[i]); if(!nw) return;
+    delete v.markups[v.plans[i].id]; v.plans[i]={id:nw.id,name:nw.name,size:nw.size}; saveSoon(v);
+    if(signedIn()&&navigator.onLine){ toast('Saving the new revision...',1500); try{ await cacheFile(nw); }catch(err){} } renderVisit(); });
 }
 async function addPlansSheet(v,job){
   if(!job) return toast('Project not found');
@@ -1262,14 +1455,16 @@ async function renderReport(v,ph){
   let actions='';
   const backBtn=linked?`<button class="btn sec block" id="toProj" style="margin-top:10px">Back to project</button>`:'';
   if(linked){
-    if(v.status==='draft') actions=`<div class="btns"><button class="btn sec" id="draft">Save draft</button><button class="btn" id="finish">Finish visit</button></div><p class="muted">Save draft keeps it on this device (and uploads it) so you can come back to it from the project. Finish adds the visit to the Site Visit Record.</p>`;
+    if(v.status==='draft') actions=`<div class="btns"><button class="btn sec" id="draft">Save draft</button><button class="btn" id="finish">Finish visit</button></div>
+      <p class="muted"><b>Save draft</b> if you are not done. It stays in the project under In progress.<br><b>Finish visit</b> when the inspection is complete. It is logged in the Site Visit Record, and the report can then be issued here or later from the office.</p>`;
     else if(v.status==='issued') actions=`<div class="info">Report issued: ${(v.reports||[]).map(r=>esc(r.name)+(r.pdf?' (Word and PDF)':' (Word)')).join(', ')}. Saved in the visit folder on OneDrive.</div>
       <button class="btn sec block" id="reissue"${signedIn()?'':' disabled'}>Re-issue report (keeps S.V.R. ${esc(v.svr)}${v.svrNcr?', '+esc(v.svrNcr):''})</button>
       <button class="btn sec block" id="dlWord" style="margin-top:10px">Download Word copy</button>${backBtn}`;
-    else actions=`<button class="btn block" id="issue"${signedIn()?'':' disabled'}>Issue report${v.ncr?.enabled&&bad.length?' and NCR':''}</button>
-      <button class="btn sec block" id="noRep" style="margin-top:10px">${v.status==='noreport'?'Marked as no report':'No report needed'}</button>
-      <button class="btn sec block" id="preview" style="margin-top:10px">Preview Word report</button>
-      <p class="muted">Issuing gives the next S.V.R. number, saves the Word report and a PDF copy to the visit folder, and updates the Site Visit Record.${signedIn()?'':' Sign in to issue.'}</p>${backBtn}`;
+    else actions=`<div class="info">${v.status==='noreport'?'Marked as no report needed. You can still issue a report if that changes.':'The visit is finished and logged in the Site Visit Record. Next, issue the report, or mark it as no report needed.'}</div>
+      <button class="btn sec block" id="preview">Preview Word report</button>
+      <button class="btn block" id="issue" style="margin-top:10px"${signedIn()?'':' disabled'}>Issue report${v.ncr?.enabled&&bad.length?' and NCR':''}</button>
+      ${v.status==='noreport'?'':'<button class="btn sec block" id="noRep" style="margin-top:10px">No report needed</button>'}
+      <p class="muted">Issuing gives the report the next S.V.R. number, saves it as Word and PDF in the visit folder on OneDrive, and updates the Site Visit Record. It needs signal.${signedIn()?'':' Sign in to issue.'}</p>${backBtn}`;
   } else actions=`<button class="btn block" id="mk">Create Word report</button>${v.ncr?.enabled&&bad.length?'<button class="btn sec block" id="mkNcr" style="margin-top:10px">Create NCR</button>':''}`;
   $('#main').innerHTML=`
   <div class="card"><h2>Comments</h2><textarea id="cmt" rows="8" placeholder="Comments for the report">${esc(v.comments)}</textarea>
@@ -1281,13 +1476,13 @@ async function renderReport(v,ph){
   ${bad.length?`<div class="card"><h2>Non-conformance</h2><label style="display:flex;gap:8px;align-items:center;color:var(--text);font-size:15px;margin:0 0 6px"><input type="checkbox" id="ncrOn"${v.ncr.enabled?' checked':''}> Also issue a Non-Conformance Report</label>
     <div id="ncrBox"${v.ncr.enabled?'':' hidden'}>${v.ncr.items.map((x,i)=>`<div class="item"><div class="muted">${esc(x.item)}</div><input data-act="${i}" value="${esc(x.action)}" placeholder="Action required"></div>`).join('')}
     <label>NCR comments</label><textarea id="ncrCmt" rows="3">${esc(v.ncr.comments||'')}</textarea></div></div>`:''}
-  <div class="card"><h2>Summary</h2><div class="sum">${items.length?`<span>&#10003; ${st.ok} OK</span><span>&#10007; ${st.bad} not OK</span><span>N/A ${st.na}</span><span>${st.none} unchecked</span>`:''}<span>&#128247; ${ph.length} photos</span><span>&#9733; ${rep} in report</span>${linked?`<span>${(v.plans||[]).filter(p=>mkHasContent(v.markups?.[p.id])).length} plans marked up</span>`:''}</div></div>
-  <div class="card"><h2>${linked?'Finish and issue':'Create report'}</h2>
+  <div class="card"><h2>Summary</h2><div class="sum">${items.length?`<span>&#10003; ${st.ok} OK</span><span>&#10007; ${st.bad} not OK</span><span>N/A ${st.na}</span><span>${st.none} unchecked</span>`:''}<span>&#128247; ${ph.length} photos</span><span>&#9733; ${rep} in report</span>${linked?`<span>${(n=>n+(n===1?' plan':' plans'))((v.plans||[]).filter(p=>mkHasContent(v.markups?.[p.id])).length)} marked up</span>`:''}</div></div>
+  <div class="card"><h2>${linked?(v.status==='draft'?'Finish':v.status==='issued'?'Report':'Issue the report'):'Create report'}</h2>
     ${missing.length&&v.status!=='issued'?`<div class="warn">Still to fill in: ${esc(missing.join(', '))}.</div>`:''}
     ${actions}
     ${!linked?`<button class="btn sec block" id="zip" style="margin-top:10px"${ph.length?'':' disabled'}>Save all ${ph.length} photos (zip)</button>`:''}
   </div>
-  <div class="card"><button class="btn danger block" id="delV">Remove from this device</button>${linked?'<p class="muted">Uploaded files stay on OneDrive.</p>':''}</div>`;
+  <div class="card"><button class="btn danger block" id="delV">${linked?'Remove from this device':'Delete this inspection'}</button><p class="muted" style="margin-bottom:0">${linked?'Takes it off this device only. Everything uploaded stays on OneDrive and can be opened again from the project.':'This inspection is only on this device. Deleting it cannot be undone.'}</p></div>`;
   $('#cmt').oninput=e=>{ v.comments=e.target.value; saveSoon(v); };
   $$('[data-pick]').forEach(el=>el.onclick=async()=>{ const p=ph.find(x=>x.id===el.dataset.pick); p.report=!p.report; await put('photos',p); v.dirty=!!v.jobId; v.updated=Date.now(); await saveVisit(v); scheduleSync(); const y=window.scrollY; await renderReport(v,await photosOf(v.id)); window.scrollTo(0,y); });
   (async()=>{ for(const p of ph){ const img=$(`[data-img="${p.id}"]`); if(!img) continue; const b=await thumbFor(p); if(b) img.src=blobURL(p.id+'t',b); } })();
@@ -1295,15 +1490,18 @@ async function renderReport(v,ph){
   $('#toProj')&&($('#toProj').onclick=()=>saveAndClose(v));
   $('#draft')&&($('#draft').onclick=()=>saveAndClose(v));
   $('#reissue')&&($('#reissue').onclick=e=>busy(e.target,'Re-issuing...',async()=>{ clearTimeout(saveTimer); await saveVisit(v); if(!navigator.onLine) throw new Error('No connection.');
-    const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length),reissue:true}); state.visit=await get('visits',v.id); toast('Report re-issued'); renderVisit(); for(const o of out) await deliver(o.docx,o.name+'.docx'); }));
+    const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length)}); state.visit=await get('visits',v.id); toast(out.warn||'Report re-issued',out.warn?7000:2400); renderVisit(); for(const o of out) await deliver(o.docx,o.name+'.docx'); }));
   $('#std').onclick=()=>{ const s=standardWording(v); if(v.comments.trim()&&!confirm('Replace the current comments with the standard wording?')) return; v.comments=s; $('#cmt').value=s; saveSoon(v); };
   $('#ncrOn')&&($('#ncrOn').onchange=e=>{ v.ncr.enabled=e.target.checked; $('#ncrBox').hidden=!v.ncr.enabled; saveSoon(v); renderReport(v,ph); });
   $$('[data-act]').forEach(el=>el.oninput=()=>{ v.ncr.items[+el.dataset.act].action=el.value; saveSoon(v); });
   $('#ncrCmt')&&($('#ncrCmt').oninput=e=>{ v.ncr.comments=e.target.value; saveSoon(v); });
-  var busy=async(btn,label,fn)=>{ btn.disabled=true; const t=btn.textContent; btn.textContent=label; try{ await fn(); }catch(err){ console.error(err); alert(err.message); } btn.disabled=false; btn.textContent=t; };
-  $('#finish')&&($('#finish').onclick=e=>busy(e.target,'Finishing...',async()=>{ clearTimeout(saveTimer); v.status='finished'; v.finished=Date.now(); v.dirty=true; v.updated=Date.now(); await saveVisit(v); toast('Visit finished'); syncAll().then(()=>renderVisit()); renderVisit(); }));
+  var busy=async(btn,label,fn)=>{ btn.disabled=true; const t=btn.textContent; btn.textContent=label; try{ await fn(); }catch(err){ console.error(err); alert(err.message); if(state.visit&&state.visit.id===v.id){ const c=await get('visits',v.id); if(c){ await mergeSync(state.visit); } } } btn.disabled=false; btn.textContent=t; };
+  $('#finish')&&($('#finish').onclick=e=>busy(e.target,'Finishing...',async()=>{ if(missing.length&&!confirm('Still to fill in: '+missing.join(', ')+'.\n\nFinish the visit anyway?')) return;
+    clearTimeout(saveTimer); v.status='finished'; v.finished=Date.now(); v.dirty=true; v.updated=Date.now(); await saveVisit(v); toast(navigator.onLine?'Visit finished':'Visit finished. It will upload when signal returns.',3000);
+    syncAll().then(()=>{ if(state.visit&&state.visit.id===v.id&&location.hash.startsWith('#visit/'+v.id+'/report')) renderVisit(); }); renderVisit(); }));
   $('#issue')&&($('#issue').onclick=e=>busy(e.target,'Issuing...',async()=>{ clearTimeout(saveTimer); await saveVisit(v); if(!navigator.onLine) throw new Error('No connection. Issue the report when you have signal.');
-    const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length)}); state.visit=await get('visits',v.id); toast('Report issued'); renderVisit();
+    if(missing.length&&!confirm('Still to fill in: '+missing.join(', ')+'.\n\nIssue the report anyway?')) return;
+    const out=await issueReport(v,{withNcr:!!(v.ncr?.enabled&&bad.length)}); state.visit=await get('visits',v.id); toast(out.warn||`Report issued as S.V.R. ${state.visit.svr}`,out.warn?7000:3000); renderVisit();
     for(const o of out) await deliver(o.docx,o.name+'.docx'); }));
   $('#noRep')&&($('#noRep').onclick=async()=>{ v.status='noreport'; v.dirty=true; v.updated=Date.now(); await saveVisit(v); scheduleSync(500); renderVisit(); });
   $('#preview')&&($('#preview').onclick=e=>busy(e.target,'Building...',async()=>{ const b=await buildDocx(tplOf(v),{...reportData(v,v.type,'(preview)'),...await reportImages(v)}); await deliver(b,`${jobNoOfVisit(v)} - Preview ${typeName(v)} ${ymd(v.date)}.docx`); }));
@@ -1312,7 +1510,9 @@ async function renderReport(v,ph){
     await deliver(b,safeName(`${jobNoOfVisit(v)} - SVR${v.svr||'-'} ${typeName(v)} ${ymd(v.date)}`)+'.docx'); v.exported=Date.now(); await saveVisit(v); rememberProject(v); toast('Word report created'); }));
   $('#mkNcr')&&($('#mkNcr').onclick=e=>busy(e.target,'Creating...',async()=>{ const b=await buildDocx('ncr',reportData(v,'ncr',v.svr)); await deliver(b,safeName(`${jobNoOfVisit(v)} - NCR ${ymd(v.date)}`)+'.docx'); }));
   $('#zip')&&($('#zip').onclick=e=>busy(e.target,'Saving...',()=>exportZip(v,ph)));
-  $('#delV').onclick=async()=>{ if(linked&&needsSync(v,ph)&&!confirm('This inspection has not finished uploading. Remove it anyway?')) return; if(!confirm('Remove this inspection and its photos from this device?')) return; for(const p of ph) await del('photos',p.id); await del('visits',v.id); location.hash=''; };
+  $('#delV').onclick=async()=>{ if(linked&&needsSync(v,ph)&&!confirm('This inspection has NOT finished uploading. If you remove it now, anything not yet uploaded is lost. Remove it anyway?')) return;
+    if(!confirm(linked?'Remove this inspection and its photos from this device?':'Delete this inspection and its photos? This cannot be undone.')) return;
+    clearTimeout(saveTimer); for(const p of ph) await del('photos',p.id); await del('visits',v.id); state.visit=null; location.hash=linked?'job/'+v.jobId:''; };
 }
 async function rememberProject(v){ if(!v.project) return; const p=(await get('projects',v.project))||{name:v.project}; Object.assign(p,{organisation:v.organisation,attention:v.attention,copies_to:v.copies_to,engineer:v.engineer,contractor:v.contractor,used:Date.now()}); await put('projects',p); }
 async function deliver(blob,name){
@@ -1334,13 +1534,25 @@ async function exportZip(v,ph){
   await openDB();
   // upgrade v0.1 visits
   for(const v of await all('visits')){ if(v.type==='inspection'){ v.type='general'; await put('visits',v); } if(!v.status){ v.status=v.exported?'finished':'draft'; v.plans=v.plans||[]; v.markups=v.markups||{}; await put('visits',v); } }
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){} // ask the browser not to clear saved inspections
   await initAuth(); setDot();
   onSyncDone=async()=>{ if(!location.hash||location.hash==='#') renderHome(); else if(state.visit&&location.hash.startsWith('#visit/')) await mergeSync(state.visit); };
   route();
   if(signedIn()){ const s=settings(); if(s.jobsRootId&&!(await all('jobs')).length) refreshJobList().then(()=>{ if(!location.hash) renderHome(); }).catch(()=>{}); setTimeout(syncAll,1500); }
   setInterval(()=>{ if(signedIn()) syncAll(); },60000);
-  window.addEventListener('online',()=>{ if(signedIn()) syncAll(); });
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  window.addEventListener('online',()=>{ if(signedIn()) syncAll(); if(!location.hash.slice(1)) renderHome(); });
+  window.addEventListener('offline',()=>{ if(!location.hash.slice(1)) renderHome(); });
+  // save straight away when the app is put in the background or closed
+  const flush=()=>{ if(state.visit){ clearTimeout(saveTimer); saveVisit(state.visit).catch(()=>{}); } };
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') flush(); else if(signedIn()) syncAll(); }); window.addEventListener('pagehide',flush);
+  checkSession().then(()=>{ setDot(); if(auth.expired&&!location.hash.slice(1)) renderHome(); });
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    const had=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!had||$('#upd')) return; // a new version has been downloaded
+      const b=document.createElement('div'); b.id='upd'; b.innerHTML='<span>An update is ready.</span><button class="btn small">Reload</button>'; document.body.appendChild(b);
+      b.querySelector('button').onclick=async()=>{ if(state.visit){ clearTimeout(saveTimer); await saveVisit(state.visit).catch(()=>{}); } location.reload(); }; });
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
 })();
 </script>
 </body>
